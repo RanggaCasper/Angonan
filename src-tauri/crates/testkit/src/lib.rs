@@ -106,7 +106,8 @@ impl FakeAdb {
         let task = tokio::spawn(async move {
             while let Ok((sock, _)) = listener.accept().await {
                 let _ = sock.set_nodelay(true);
-                let (state, rx, notify, clip) = (accept_state.clone(), rx.clone(), notify.clone(), clip.clone());
+                let (state, rx, notify, clip) =
+                    (accept_state.clone(), rx.clone(), notify.clone(), clip.clone());
                 tokio::spawn(async move {
                     let _ = serve(sock, state, rx, notify, clip).await;
                 });
@@ -306,7 +307,10 @@ fn shell_reply(d: &FakeDevice, cmd: &str) -> (String, u8) {
     }
     if cmd.starts_with("pm uninstall") {
         let gone = cmd.contains("missing");
-        return (if gone { "Failure [DELETE_FAILED_INTERNAL_ERROR]\n".into() } else { "Success\n".into() }, 0);
+        return (
+            if gone { "Failure [DELETE_FAILED_INTERNAL_ERROR]\n".into() } else { "Success\n".into() },
+            0,
+        );
     }
     if cmd.contains("resolve-activity") {
         let found = !cmd.contains("missing");
@@ -433,9 +437,12 @@ async fn serve_sync(mut sock: TcpStream, state: Arc<Mutex<State>>, serial: Strin
                 let mut b = vec![0; len];
                 sock.read_exact(&mut b).await?;
                 let file = String::from_utf8_lossy(&b).into_owned();
-                let size = state.lock().unwrap().recorded.get(&serial).and_then(|r| {
-                    r.files.get(&file).or(r.pushed.get(&file)).map(|f| f.len() as u32)
-                });
+                let size = state
+                    .lock()
+                    .unwrap()
+                    .recorded
+                    .get(&serial)
+                    .and_then(|r| r.files.get(&file).or(r.pushed.get(&file)).map(|f| f.len() as u32));
                 let mut reply = b"STAT".to_vec();
                 for v in [size.map_or(0, |_| 0o100644u32), size.unwrap_or(0), 0] {
                     reply.extend(v.to_le_bytes());
@@ -446,9 +453,12 @@ async fn serve_sync(mut sock: TcpStream, state: Arc<Mutex<State>>, serial: Strin
                 let mut b = vec![0; len];
                 sock.read_exact(&mut b).await?;
                 let file = String::from_utf8_lossy(&b).into_owned();
-                let found = state.lock().unwrap().recorded.get(&serial).and_then(|r| {
-                    r.files.get(&file).or(r.pushed.get(&file)).cloned()
-                });
+                let found = state
+                    .lock()
+                    .unwrap()
+                    .recorded
+                    .get(&serial)
+                    .and_then(|r| r.files.get(&file).or(r.pushed.get(&file)).cloned());
                 for chunk in found.unwrap_or_default().chunks(60_000) {
                     let mut msg = b"DATA".to_vec();
                     msg.extend((chunk.len() as u32).to_le_bytes());

@@ -1,6 +1,8 @@
 use super::*;
 use angonan_core::ports::{BoxedDuplex, Progress, ShellOutput};
-use angonan_core::{Device, DeviceState, InputAction, InputObserved, KeyAction, Point01, TouchPhase, Transport};
+use angonan_core::{
+    Device, DeviceState, InputAction, InputObserved, KeyAction, Point01, TouchPhase, Transport,
+};
 use angonan_storage::SqliteDatabase;
 use async_trait::async_trait;
 use std::path::{Path, PathBuf};
@@ -173,8 +175,12 @@ async fn records_saves_and_replays_on_many_devices() {
     let m = r.svc.macros().unwrap().remove(0);
     assert_eq!((m.name.as_str(), m.steps), ("Buka", 2));
 
-    let spec =
-        RunSpec { source: Source::Macro { id: m.id }, targets: ids(&["B", "C", "B", "GONE"]), loops: 3, speed: 2.0 };
+    let spec = RunSpec {
+        source: Source::Macro { id: m.id },
+        targets: ids(&["B", "C", "B", "GONE"]),
+        loops: 3,
+        speed: 2.0,
+    };
     let run = r.svc.start(spec).unwrap();
     let run = r.ended(run.id).await;
     let by = |id: &str| run.devices.iter().find(|d| d.device.as_str() == id).unwrap();
@@ -239,8 +245,7 @@ async fn scripts_can_use_the_whole_api() {
     assert!(a.contains(&InputAction::Text { text: "abc".into() }));
     assert!(a.contains(&InputAction::Paste { text: "é🙂".into() }));
     assert!(a.contains(&InputAction::Nav { action: KeyAction::Home }));
-    let moves =
-        a.iter().filter(|x| matches!(x, InputAction::Touch { phase: TouchPhase::Move, .. })).count();
+    let moves = a.iter().filter(|x| matches!(x, InputAction::Touch { phase: TouchPhase::Move, .. })).count();
     assert!(moves >= 2, "{moves}");
     assert!(r.phones.shell.lock().unwrap().iter().any(|c| c == "am start -n 'com.app/.Main'"));
 }

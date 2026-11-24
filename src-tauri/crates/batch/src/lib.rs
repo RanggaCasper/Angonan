@@ -123,7 +123,12 @@ impl BatchService {
     }
 
     /// Starts a job. Devices run in the given order, at most `concurrency` at once.
-    pub fn start(self: &Arc<Self>, spec: JobSpec, mut targets: Vec<DeviceId>, concurrency: u32) -> AppResult<Job> {
+    pub fn start(
+        self: &Arc<Self>,
+        spec: JobSpec,
+        mut targets: Vec<DeviceId>,
+        concurrency: u32,
+    ) -> AppResult<Job> {
         ops::validate(&spec)?;
         let mut seen = std::collections::HashSet::new();
         targets.retain(|t| seen.insert(t.clone()));
@@ -160,7 +165,9 @@ impl BatchService {
             j.cancel.insert(job.id, cancel);
             // Only finished jobs are forgotten.
             while j.order.len() > HISTORY {
-                let Some(at) = j.order.iter().position(|id| j.jobs[id].state != JobState::Running) else { break };
+                let Some(at) = j.order.iter().position(|id| j.jobs[id].state != JobState::Running) else {
+                    break;
+                };
                 if let Some(old) = j.order.remove(at) {
                     j.jobs.remove(&old);
                 }

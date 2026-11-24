@@ -4,8 +4,11 @@ use crate::session::Session;
 use crate::sync::SyncManager;
 use crate::{geometry, text};
 use angonan_core::ports::{AdbPort, DeviceDirectory, InputPort, MirrorOptions, MirrorServerPort};
+use angonan_core::{
+    AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, InputAction, KeyAction,
+    Size, VideoGeometryChanged,
+};
 use async_trait::async_trait;
-use angonan_core::{AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, InputAction, KeyAction, Size, VideoGeometryChanged};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

@@ -1,6 +1,6 @@
 use crate::JobSpec;
-use angonan_core::ports::{AdbPort, DeviceDirectory, Progress};
 use angonan_core::apps::{self, check_package};
+use angonan_core::ports::{AdbPort, DeviceDirectory, Progress};
 use angonan_core::{AppError, AppResult, DeviceId};
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -139,10 +139,8 @@ async fn install(adb: &dyn AdbPort, id: &DeviceId, apk: &Path, grant: bool, prog
 }
 
 fn safe_name(s: &str) -> String {
-    let name: String = s
-        .chars()
-        .map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '_' } else { c })
-        .collect();
+    let name: String =
+        s.chars().map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '_' } else { c }).collect();
     let name = name.trim_matches(['.', ' ']);
     if name.is_empty() { "_".into() } else { name.to_owned() }
 }

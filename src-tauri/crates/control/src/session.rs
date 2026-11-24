@@ -1,6 +1,8 @@
 use crate::protocol::{self, ControlMsg, DeviceMsg};
 use angonan_core::ports::BoxedDuplex;
-use angonan_core::{AppError, AppResult, DeviceId, InputAction, KeyAction, KeyPhase, Point01, Size, TouchPhase};
+use angonan_core::{
+    AppError, AppResult, DeviceId, InputAction, KeyAction, KeyPhase, Point01, Size, TouchPhase,
+};
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};

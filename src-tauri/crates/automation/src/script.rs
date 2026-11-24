@@ -138,9 +138,7 @@ fn unit(args: &[Value], at: usize, name: &str) -> Result<f32, String> {
 }
 
 fn string<'a>(args: &'a [Value], at: usize, name: &str) -> Result<&'a str, String> {
-    args.get(at)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("{name}: argument {} must be a text", at + 1))
+    args.get(at).and_then(Value::as_str).ok_or_else(|| format!("{name}: argument {} must be a text", at + 1))
 }
 
 /// Android keycodes by name; numbers are used as they are.
@@ -209,7 +207,11 @@ impl ScriptHost {
             "text" => {
                 let s = string(args, 0, name)?.to_owned();
                 if !s.is_empty() {
-                    let action = if s.is_ascii() { InputAction::Text { text: s } } else { InputAction::Paste { text: s } };
+                    let action = if s.is_ascii() {
+                        InputAction::Text { text: s }
+                    } else {
+                        InputAction::Paste { text: s }
+                    };
                     self.input.perform(id, &action).await.map_err(text)?;
                 }
                 Ok(Value::Null)
@@ -235,7 +237,8 @@ impl ScriptHost {
                 Ok(json!(path.to_string_lossy()))
             }
             "shell" => {
-                let out = self.adb.shell_within(id, string(args, 0, name)?, SHELL_LIMIT).await.map_err(text)?;
+                let out =
+                    self.adb.shell_within(id, string(args, 0, name)?, SHELL_LIMIT).await.map_err(text)?;
                 Ok(json!({ "output": out.text(), "exitCode": out.exit_code }))
             }
             "log" => {

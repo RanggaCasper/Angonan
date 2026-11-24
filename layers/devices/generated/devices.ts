@@ -13,6 +13,11 @@ export const commands = {
 	refresh: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<Device>("plugin:devices|refresh", { id }, options),
 	adbStatus: (options?: InvokeOptions) => __TAURI_INVOKE<AdbStatus>("plugin:devices|adb_status", undefined, options),
 	restartAdb: (options?: InvokeOptions) => __TAURI_INVOKE<AdbStatus>("plugin:devices|restart_adb", undefined, options),
+	wirelessEnable: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<string>("plugin:devices|wireless_enable", { id }, options),
+	wirelessConnect: (address: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("plugin:devices|wireless_connect", { address }, options),
+	wirelessDisconnect: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<null>("plugin:devices|wireless_disconnect", { id }, options),
+	wirelessPair: (address: string, code: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("plugin:devices|wireless_pair", { address, code }, options),
+	wirelessServices: (options?: InvokeOptions) => __TAURI_INVOKE<WirelessService[]>("plugin:devices|wireless_services", undefined, options),
 };
 
 /** Events */
@@ -75,6 +80,21 @@ export type DevicesChanged = {
 };
 
 export type Transport = "usb" | "tcp" | "emulator";
+
+export type WirelessKind = 
+/**  Waiting for a pairing code. */
+"pairing" | 
+/**  Paired devices can connect here (Android 11+). */
+"connect" | 
+/**  `adb tcpip`, no pairing. */
+"legacy";
+
+/**  Found on the LAN through mDNS. */
+export type WirelessService = {
+	name: string,
+	kind: WirelessKind,
+	address: string,
+};
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

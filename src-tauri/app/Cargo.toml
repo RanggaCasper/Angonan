@@ -19,12 +19,14 @@ path = "src/bin/gen_bindings.rs"
 
 # One feature per optional module; scripts/modules.mjs derives the list from angonan.modules.json.
 [features]
-default = ["mirror", "control", "sync", "templates", "groups"]
+default = ["mirror", "control", "sync", "templates", "groups", "batch", "automation"]
 mirror = ["dep:angonan-stream"]
 control = ["mirror", "dep:angonan-control"]
 sync = ["control"]
 templates = ["dep:angonan-templates"]
 groups = ["dep:angonan-groups"]
+batch = ["dep:angonan-batch"]
+automation = ["control", "dep:angonan-automation"]
 # Set by the Tauri CLI for release builds.
 custom-protocol = ["tauri/custom-protocol"]
 
@@ -40,11 +42,14 @@ angonan-stream = { workspace = true, optional = true }
 angonan-control = { workspace = true, optional = true }
 angonan-templates = { workspace = true, optional = true }
 angonan-groups = { workspace = true, optional = true }
+angonan-batch = { workspace = true, optional = true }
+angonan-automation = { workspace = true, optional = true }
 bytes.workspace = true
 serde.workspace = true
 specta.workspace = true
 specta-typescript = "0.0.15"
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 tokio.workspace = true
 tracing.workspace = true

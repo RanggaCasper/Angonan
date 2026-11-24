@@ -3,11 +3,27 @@
 
 use angonan_core::ports::AdbPort;
 use angonan_core::{AppError, AppResult, DeviceId, Size};
+use std::time::Duration;
 
+const ATTEMPTS: u32 = 5;
+const PAUSE: Duration = Duration::from_millis(300);
+
+/// Busy phones sometimes answer with an empty or cut-off dump, e.g. while rotating.
 pub async fn fetch(adb: &dyn AdbPort, id: &DeviceId) -> AppResult<Size> {
-    let out = adb.shell(id, "dumpsys window displays").await?.text();
-    parse(&out)
-        .ok_or_else(|| AppError::ControlFailed { id: id.clone(), detail: "display size not found".into() })
+    let mut attempt = 1;
+    loop {
+        let out = adb.shell(id, "dumpsys window displays").await?.text();
+        if let Some(size) = parse(&out) {
+            return Ok(size);
+        }
+        if attempt == ATTEMPTS {
+            let start: String = out.chars().take(120).collect();
+            let detail = format!("display size not found in {} bytes: {start}", out.len());
+            return Err(AppError::ControlFailed { id: id.clone(), detail });
+        }
+        attempt += 1;
+        tokio::time::sleep(PAUSE).await;
+    }
 }
 
 /// `cur=WxH` of the default display. Other displays may be listed before it:

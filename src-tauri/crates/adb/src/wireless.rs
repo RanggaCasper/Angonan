@@ -159,7 +159,8 @@ mod tests {
     fn accepts_only_plain_addresses() {
         assert_eq!(normalize(" 192.168.1.5:37001 ", None).unwrap(), "192.168.1.5:37001");
         assert_eq!(normalize("192.168.1.5", Some(5555)).unwrap(), "192.168.1.5:5555");
-        for bad in ["192.168.1.5", "host:1", "1.2.3.4:0", "1.2.3.4:1:evil", "", "[::1]:5555", "1.2.3.4:99999"] {
+        for bad in ["192.168.1.5", "host:1", "1.2.3.4:0", "1.2.3.4:1:evil", "", "[::1]:5555", "1.2.3.4:99999"]
+        {
             assert!(normalize(bad, None).is_err(), "{bad}");
         }
     }
@@ -188,6 +189,8 @@ mod tests {
     #[test]
     fn failures_inside_okay_answers_are_errors() {
         assert!(check("Successfully paired to 1.2.3.4:5 [guid=x]", &["successfully paired"]).is_ok());
-        assert!(check("Failed: Wrong password or connection was dropped.", &["successfully paired"]).is_err());
+        assert!(
+            check("Failed: Wrong password or connection was dropped.", &["successfully paired"]).is_err()
+        );
     }
 }

@@ -35,10 +35,16 @@ pub struct Script {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Source {
-    Macro { id: u32 },
-    Script { id: u32 },
+    Macro {
+        id: u32,
+    },
+    Script {
+        id: u32,
+    },
     /// Unsaved script from the editor.
-    Code { code: String },
+    Code {
+        code: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]

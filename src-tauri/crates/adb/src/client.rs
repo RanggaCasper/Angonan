@@ -110,9 +110,8 @@ async fn send_chunk(sock: &mut TcpStream, chunk: &[u8]) -> AppResult<()> {
 }
 
 async fn send_done(sock: &mut TcpStream, remote: &str) -> AppResult<()> {
-    let mtime = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() as u32);
+    let mtime =
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as u32);
     let mut done = b"DONE".to_vec();
     done.extend(mtime.to_le_bytes());
     sock.write_all(&done).await.map_err(AppError::adb)?;
@@ -169,7 +168,13 @@ impl AdbPort for AdbClient {
         limited(limit, "shell", self.shell_inner(id, command)).await
     }
 
-    async fn push_file(&self, id: &DeviceId, local: &Path, remote: &str, progress: Progress) -> AppResult<()> {
+    async fn push_file(
+        &self,
+        id: &DeviceId,
+        local: &Path,
+        remote: &str,
+        progress: Progress,
+    ) -> AppResult<()> {
         let file_error = |e: std::io::Error| AppError::internal(format!("{}: {e}", local.display()));
         let mut file = tokio::fs::File::open(local).await.map_err(file_error)?;
         let total = file.metadata().await.map_err(file_error)?.len();
@@ -189,7 +194,13 @@ impl AdbPort for AdbClient {
         limited(PUSH_TIMEOUT, "push", send_done(&mut sock, remote)).await
     }
 
-    async fn pull_file(&self, id: &DeviceId, remote: &str, local: &Path, progress: Progress) -> AppResult<()> {
+    async fn pull_file(
+        &self,
+        id: &DeviceId,
+        remote: &str,
+        local: &Path,
+        progress: Progress,
+    ) -> AppResult<()> {
         let file_error = |e: std::io::Error| AppError::internal(format!("{}: {e}", local.display()));
         let mut sock = limited(STALL, "pull", wire::open_device(self.port(), id, "sync:")).await?;
         sync_request(&mut sock, b"STAT", remote).await?;
@@ -219,7 +230,8 @@ impl AdbPort for AdbClient {
                 match &name {
                     b"DATA" if len <= SYNC_CHUNK => {
                         let mut chunk = vec![0; len];
-                        let read = async { sock.read_exact(&mut chunk).await.map_err(AppError::adb).map(drop) };
+                        let read =
+                            async { sock.read_exact(&mut chunk).await.map_err(AppError::adb).map(drop) };
                         limited(STALL, "pull", read).await?;
                         file.write_all(&chunk).await.map_err(file_error)?;
                         done += len as u64;

@@ -20,7 +20,11 @@ async fn rig(devices: Vec<FakeDevice>) -> Rig {
     let adb = AdbService::new(AdbConfig { port: fake.port(), binary: None }, bus.clone());
     tokio::spawn(adb.clone().run());
     for _ in 0..200 {
-        if adb.list().iter().filter(|d| d.battery.is_some() || d.state != angonan_core::DeviceState::Online).count()
+        if adb
+            .list()
+            .iter()
+            .filter(|d| d.battery.is_some() || d.state != angonan_core::DeviceState::Online)
+            .count()
             == count
         {
             break;

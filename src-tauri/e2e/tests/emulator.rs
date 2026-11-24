@@ -39,10 +39,11 @@ async fn stack() -> Stack {
     let bin = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../third_party/bin");
     let jar = std::fs::read(bin.join("scrcpy-server.jar")).expect("run scripts/fetch-third-party.mjs");
     let adb_bin = bin.join(if cfg!(windows) { "adb.exe" } else { "adb" });
+    let port = std::env::var("ANGONAN_E2E_ADB_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(5037);
     let bus = EventBus::new();
     let db = Arc::new(SqliteDatabase::in_memory().unwrap());
     let settings = Arc::new(SettingsStore::load(db, bus.clone()).unwrap());
-    let adb = AdbService::new(AdbConfig { port: 5037, binary: Some(adb_bin) }, bus.clone());
+    let adb = AdbService::new(AdbConfig { port, binary: Some(adb_bin) }, bus.clone());
     let server = ScrcpyServer::new(adb.port(), Bytes::from(jar));
     let stream = StreamHub::new(server.clone(), adb.clone(), settings, bus.clone());
     let shots = tempfile::tempdir().unwrap();

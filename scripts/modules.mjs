@@ -9,10 +9,10 @@ export const BASE_LAYERS = ['core', 'ui', 'devices', 'settings']
 /** Optional module -> frontend layer. */
 export const MODULE_LAYERS = { mirror: 'mirror', sync: 'sync', groups: 'groups', batch: 'batch', automation: 'automation' }
 /** Optional modules that are cargo features of angonan-app. */
-export const CARGO_FEATURES = ['mirror', 'control', 'sync', 'templates', 'groups']
+export const CARGO_FEATURES = ['mirror', 'control', 'sync', 'templates', 'groups', 'batch', 'automation']
 /** Module -> modules it needs. */
-export const REQUIRES = { control: ['mirror'], sync: ['control'] }
-const FUTURE = ['batch', 'automation', 'api']
+export const REQUIRES = { control: ['mirror'], sync: ['control'], automation: ['control'] }
+const FUTURE = ['api']
 
 export function readModules(file = path.join(root, 'angonan.modules.json')) {
   const modules = JSON.parse(process.env.ANGONAN_MODULES ?? readFileSync(file, 'utf8'))

@@ -76,7 +76,9 @@ impl Recorder {
 
     fn observe(&self, e: &InputObserved) {
         let mut active = self.active.lock().expect("poisoned");
-        let Some(a) = active.as_mut().filter(|a| a.device == e.id && a.steps.len() < MAX_STEPS) else { return };
+        let Some(a) = active.as_mut().filter(|a| a.device == e.id && a.steps.len() < MAX_STEPS) else {
+            return;
+        };
         let now = Instant::now();
         let delay_ms =
             a.last.map_or(0, |last| u32::try_from(now.duration_since(last).as_millis()).unwrap_or(u32::MAX));

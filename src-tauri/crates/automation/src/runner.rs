@@ -81,14 +81,21 @@ impl Runner {
                 started_at: now_ms(),
                 devices: targets
                     .iter()
-                    .map(|d| DeviceRun { device: d.clone(), status: RunStatus::Running, loops_done: 0, error: None })
+                    .map(|d| DeviceRun {
+                        device: d.clone(),
+                        status: RunStatus::Running,
+                        loops_done: 0,
+                        error: None,
+                    })
                     .collect(),
             };
             r.runs.insert(run.id, run.clone());
             r.order.push_back(run.id);
             r.cancel.insert(run.id, cancel);
             while r.order.len() > HISTORY {
-                let Some(at) = r.order.iter().position(|id| r.runs[id].status != RunStatus::Running) else { break };
+                let Some(at) = r.order.iter().position(|id| r.runs[id].status != RunStatus::Running) else {
+                    break;
+                };
                 if let Some(old) = r.order.remove(at) {
                     r.runs.remove(&old);
                     r.logs.retain(|(id, _), _| *id != old);
@@ -106,7 +113,13 @@ impl Runner {
         run
     }
 
-    async fn drive(self: Arc<Self>, run: Run, program: Program, speed: f32, cancelled: watch::Receiver<bool>) {
+    async fn drive(
+        self: Arc<Self>,
+        run: Run,
+        program: Program,
+        speed: f32,
+        cancelled: watch::Receiver<bool>,
+    ) {
         let mut tasks = tokio::task::JoinSet::new();
         for d in &run.devices {
             let (this, device, program, mut cancelled) =

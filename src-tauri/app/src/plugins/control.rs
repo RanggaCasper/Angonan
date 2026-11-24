@@ -1,6 +1,4 @@
-use angonan_control::{
-    ControlHub, ControlState, InputClientMsg, ScreenshotResult, SyncManager, TextResult,
-};
+use angonan_control::{ControlHub, ControlState, InputClientMsg, ScreenshotResult, SyncManager, TextResult};
 use angonan_core::{AppResult, DeviceId, EventBus, InputAction, InputObserved, KeyAction};
 use serde::{Deserialize, Serialize};
 use specta::Type;

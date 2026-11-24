@@ -53,7 +53,9 @@ impl Store {
     }
 
     pub fn macros(&self) -> AppResult<Vec<MacroInfo>> {
-        let rows = self.0.query("SELECT id, name, steps FROM automation_macro ORDER BY name COLLATE NOCASE, id", &[])?;
+        let rows = self
+            .0
+            .query("SELECT id, name, steps FROM automation_macro ORDER BY name COLLATE NOCASE, id", &[])?;
         rows.iter()
             .map(|r| {
                 let steps: Vec<MacroStep> = parse(&r[2])?;
@@ -68,7 +70,8 @@ impl Store {
     }
 
     pub fn macro_steps(&self, id: u32) -> AppResult<(String, Vec<MacroStep>)> {
-        let rows = self.0.query("SELECT name, steps FROM automation_macro WHERE id = ?1", &[(id as i64).into()])?;
+        let rows =
+            self.0.query("SELECT name, steps FROM automation_macro WHERE id = ?1", &[(id as i64).into()])?;
         let r = rows.first().ok_or_else(unknown)?;
         Ok((text(&r[0]), parse(&r[1])?))
     }
@@ -76,13 +79,19 @@ impl Store {
     pub fn add_macro(&self, name: &str, steps: &[MacroStep]) -> AppResult<()> {
         let name = check_name(name)?;
         self.0
-            .execute("INSERT INTO automation_macro (name, steps) VALUES (?1, ?2)", &[name.into(), json(&steps)?])
+            .execute(
+                "INSERT INTO automation_macro (name, steps) VALUES (?1, ?2)",
+                &[name.into(), json(&steps)?],
+            )
             .map(drop)
     }
 
     pub fn rename_macro(&self, id: u32, name: &str) -> AppResult<()> {
         let name = check_name(name)?;
-        match self.0.execute("UPDATE automation_macro SET name = ?1 WHERE id = ?2", &[name.into(), (id as i64).into()])? {
+        match self.0.execute(
+            "UPDATE automation_macro SET name = ?1 WHERE id = ?2",
+            &[name.into(), (id as i64).into()],
+        )? {
             0 => Err(unknown()),
             _ => Ok(()),
         }
@@ -93,7 +102,9 @@ impl Store {
     }
 
     pub fn scripts(&self) -> AppResult<Vec<Script>> {
-        let rows = self.0.query("SELECT id, name, code FROM automation_script ORDER BY name COLLATE NOCASE, id", &[])?;
+        let rows = self
+            .0
+            .query("SELECT id, name, code FROM automation_script ORDER BY name COLLATE NOCASE, id", &[])?;
         Ok(rows.iter().map(|r| Script { id: id_of(&r[0]), name: text(&r[1]), code: text(&r[2]) }).collect())
     }
 
@@ -114,7 +125,10 @@ impl Store {
             )?;
             return if n == 0 { Err(unknown()) } else { Ok(id) };
         }
-        self.0.execute("INSERT INTO automation_script (name, code) VALUES (?1, ?2)", &[name.into(), code.into()])?;
+        self.0.execute(
+            "INSERT INTO automation_script (name, code) VALUES (?1, ?2)",
+            &[name.into(), code.into()],
+        )?;
         let rows = self.0.query("SELECT MAX(id) FROM automation_script", &[])?;
         Ok(rows.first().map_or(0, |r| id_of(&r[0])))
     }
@@ -125,7 +139,9 @@ impl Store {
 
     /// `next_at` is left empty; it is not stored.
     pub fn schedules(&self) -> AppResult<Vec<Schedule>> {
-        let rows = self.0.query("SELECT id, spec, last_at, last_result FROM automation_schedule ORDER BY id", &[])?;
+        let rows = self
+            .0
+            .query("SELECT id, spec, last_at, last_result FROM automation_schedule ORDER BY id", &[])?;
         rows.iter()
             .map(|r| {
                 Ok(Schedule {

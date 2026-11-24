@@ -4,6 +4,10 @@ pub mod devices;
 pub mod settings;
 pub mod shell_app;
 
+#[cfg(feature = "automation")]
+pub mod automation;
+#[cfg(feature = "batch")]
+pub mod batch;
 #[cfg(feature = "control")]
 pub mod control;
 #[cfg(feature = "groups")]
@@ -57,6 +61,10 @@ pub fn all() -> Vec<TauriPlugin<Wry>> {
     v.push(plugin(templates::NAME, templates::builder));
     #[cfg(feature = "groups")]
     v.push(plugin(groups::NAME, groups::builder));
+    #[cfg(feature = "batch")]
+    v.push(plugin(batch::NAME, batch::builder));
+    #[cfg(feature = "automation")]
+    v.push(plugin(automation::NAME, automation::builder));
     v
 }
 
@@ -88,6 +96,10 @@ pub fn bindings() -> Vec<(&'static str, Export)> {
     v.push(("sync/generated/templates.ts", export(templates::builder)));
     #[cfg(feature = "groups")]
     v.push(("groups/generated/groups.ts", export(groups::builder)));
+    #[cfg(feature = "batch")]
+    v.push(("batch/generated/batch.ts", export(batch::builder)));
+    #[cfg(feature = "automation")]
+    v.push(("automation/generated/automation.ts", export(automation::builder)));
     v
 }
 

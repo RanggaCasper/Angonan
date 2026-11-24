@@ -1,4 +1,4 @@
-use angonan_adb::AdbService;
+use angonan_adb::{AdbService, WirelessService};
 use angonan_core::{AdbStatus, AppResult, Device, DeviceId, DeviceSnapshot};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -38,9 +38,49 @@ async fn restart_adb(adb: State<'_, Arc<AdbService>>) -> AppResult<AdbStatus> {
     adb.restart_server().await
 }
 
+#[tauri::command]
+#[specta::specta]
+async fn wireless_enable(adb: State<'_, Arc<AdbService>>, id: DeviceId) -> AppResult<String> {
+    adb.wireless_enable(&id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn wireless_connect(adb: State<'_, Arc<AdbService>>, address: String) -> AppResult<()> {
+    adb.wireless_connect(&address).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn wireless_disconnect(adb: State<'_, Arc<AdbService>>, id: DeviceId) -> AppResult<()> {
+    adb.wireless_disconnect(&id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn wireless_pair(adb: State<'_, Arc<AdbService>>, address: String, code: String) -> AppResult<()> {
+    adb.wireless_pair(&address, &code).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn wireless_services(adb: State<'_, Arc<AdbService>>) -> AppResult<Vec<WirelessService>> {
+    adb.wireless_services().await
+}
+
 pub fn builder() -> Builder<Wry> {
     Builder::new()
         .plugin_name(NAME)
-        .commands(collect_commands![list, refresh, adb_status, restart_adb])
+        .commands(collect_commands![
+            list,
+            refresh,
+            adb_status,
+            restart_adb,
+            wireless_enable,
+            wireless_connect,
+            wireless_disconnect,
+            wireless_pair,
+            wireless_services
+        ])
         .events(collect_events![DeviceListChanged, AdbStatusChanged])
 }

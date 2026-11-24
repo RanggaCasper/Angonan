@@ -177,6 +177,246 @@
       "description": "Permission identifier",
       "oneOf": [
         {
+          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-recorder-state`\n- `allow-record-start`\n- `allow-record-stop`\n- `allow-macros`\n- `allow-rename-macro`\n- `allow-remove-macro`\n- `allow-scripts`\n- `allow-save-script`\n- `allow-remove-script`\n- `allow-runs`\n- `allow-run-log`\n- `allow-start-run`\n- `allow-cancel-run`\n- `allow-schedules`\n- `allow-save-schedule`\n- `allow-remove-schedule`",
+          "type": "string",
+          "const": "automation:default",
+          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-recorder-state`\n- `allow-record-start`\n- `allow-record-stop`\n- `allow-macros`\n- `allow-rename-macro`\n- `allow-remove-macro`\n- `allow-scripts`\n- `allow-save-script`\n- `allow-remove-script`\n- `allow-runs`\n- `allow-run-log`\n- `allow-start-run`\n- `allow-cancel-run`\n- `allow-schedules`\n- `allow-save-schedule`\n- `allow-remove-schedule`"
+        },
+        {
+          "description": "Enables the cancel_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-cancel-run",
+          "markdownDescription": "Enables the cancel_run command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the macros command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-macros",
+          "markdownDescription": "Enables the macros command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the record_start command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-record-start",
+          "markdownDescription": "Enables the record_start command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the record_stop command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-record-stop",
+          "markdownDescription": "Enables the record_stop command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the recorder_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-recorder-state",
+          "markdownDescription": "Enables the recorder_state command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_macro command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-remove-macro",
+          "markdownDescription": "Enables the remove_macro command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_schedule command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-remove-schedule",
+          "markdownDescription": "Enables the remove_schedule command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_script command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-remove-script",
+          "markdownDescription": "Enables the remove_script command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the rename_macro command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-rename-macro",
+          "markdownDescription": "Enables the rename_macro command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the run_log command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-run-log",
+          "markdownDescription": "Enables the run_log command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the runs command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-runs",
+          "markdownDescription": "Enables the runs command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the save_schedule command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-save-schedule",
+          "markdownDescription": "Enables the save_schedule command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the save_script command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-save-script",
+          "markdownDescription": "Enables the save_script command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the schedules command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-schedules",
+          "markdownDescription": "Enables the schedules command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the scripts command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-scripts",
+          "markdownDescription": "Enables the scripts command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the start_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:allow-start-run",
+          "markdownDescription": "Enables the start_run command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the cancel_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-cancel-run",
+          "markdownDescription": "Denies the cancel_run command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the macros command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-macros",
+          "markdownDescription": "Denies the macros command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the record_start command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-record-start",
+          "markdownDescription": "Denies the record_start command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the record_stop command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-record-stop",
+          "markdownDescription": "Denies the record_stop command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the recorder_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-recorder-state",
+          "markdownDescription": "Denies the recorder_state command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_macro command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-remove-macro",
+          "markdownDescription": "Denies the remove_macro command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_schedule command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-remove-schedule",
+          "markdownDescription": "Denies the remove_schedule command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_script command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-remove-script",
+          "markdownDescription": "Denies the remove_script command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the rename_macro command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-rename-macro",
+          "markdownDescription": "Denies the rename_macro command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the run_log command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-run-log",
+          "markdownDescription": "Denies the run_log command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the runs command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-runs",
+          "markdownDescription": "Denies the runs command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the save_schedule command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-save-schedule",
+          "markdownDescription": "Denies the save_schedule command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the save_script command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-save-script",
+          "markdownDescription": "Denies the save_script command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the schedules command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-schedules",
+          "markdownDescription": "Denies the schedules command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the scripts command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-scripts",
+          "markdownDescription": "Denies the scripts command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the start_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "automation:deny-start-run",
+          "markdownDescription": "Denies the start_run command without any pre-configured scope."
+        },
+        {
+          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-start`\n- `allow-cancel`",
+          "type": "string",
+          "const": "batch:default",
+          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-start`\n- `allow-cancel`"
+        },
+        {
+          "description": "Enables the cancel command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:allow-cancel",
+          "markdownDescription": "Enables the cancel command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:allow-list",
+          "markdownDescription": "Enables the list command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the start command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:allow-start",
+          "markdownDescription": "Enables the start command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the cancel command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:deny-cancel",
+          "markdownDescription": "Denies the cancel command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:deny-list",
+          "markdownDescription": "Denies the list command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the start command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:deny-start",
+          "markdownDescription": "Denies the start command without any pre-configured scope."
+        },
+        {
           "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-key-action`\n- `allow-rotate`\n- `allow-screenshot`\n- `allow-type-text`",
           "type": "string",
           "const": "control:default",
@@ -2271,10 +2511,10 @@
           "markdownDescription": "Denies the unminimize command without any pre-configured scope."
         },
         {
-          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-adb-status`\n- `allow-restart-adb`",
+          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-adb-status`\n- `allow-restart-adb`\n- `allow-wireless-enable`\n- `allow-wireless-connect`\n- `allow-wireless-disconnect`\n- `allow-wireless-pair`\n- `allow-wireless-services`",
           "type": "string",
           "const": "devices:default",
-          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-adb-status`\n- `allow-restart-adb`"
+          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-adb-status`\n- `allow-restart-adb`\n- `allow-wireless-enable`\n- `allow-wireless-connect`\n- `allow-wireless-disconnect`\n- `allow-wireless-pair`\n- `allow-wireless-services`"
         },
         {
           "description": "Enables the adb_status command without any pre-configured scope.",
@@ -2301,6 +2541,36 @@
           "markdownDescription": "Enables the restart_adb command without any pre-configured scope."
         },
         {
+          "description": "Enables the wireless_connect command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:allow-wireless-connect",
+          "markdownDescription": "Enables the wireless_connect command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the wireless_disconnect command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:allow-wireless-disconnect",
+          "markdownDescription": "Enables the wireless_disconnect command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the wireless_enable command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:allow-wireless-enable",
+          "markdownDescription": "Enables the wireless_enable command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the wireless_pair command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:allow-wireless-pair",
+          "markdownDescription": "Enables the wireless_pair command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the wireless_services command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:allow-wireless-services",
+          "markdownDescription": "Enables the wireless_services command without any pre-configured scope."
+        },
+        {
           "description": "Denies the adb_status command without any pre-configured scope.",
           "type": "string",
           "const": "devices:deny-adb-status",
@@ -2323,6 +2593,102 @@
           "type": "string",
           "const": "devices:deny-restart-adb",
           "markdownDescription": "Denies the restart_adb command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the wireless_connect command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:deny-wireless-connect",
+          "markdownDescription": "Denies the wireless_connect command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the wireless_disconnect command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:deny-wireless-disconnect",
+          "markdownDescription": "Denies the wireless_disconnect command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the wireless_enable command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:deny-wireless-enable",
+          "markdownDescription": "Denies the wireless_enable command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the wireless_pair command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:deny-wireless-pair",
+          "markdownDescription": "Denies the wireless_pair command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the wireless_services command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:deny-wireless-services",
+          "markdownDescription": "Denies the wireless_services command without any pre-configured scope."
+        },
+        {
+          "description": "This permission set configures the types of dialogs\navailable from the dialog plugin.\n\n#### Granted Permissions\n\nAll dialog types are enabled.\n\n\n\n#### This default permission set includes:\n\n- `allow-message`\n- `allow-save`\n- `allow-open`",
+          "type": "string",
+          "const": "dialog:default",
+          "markdownDescription": "This permission set configures the types of dialogs\navailable from the dialog plugin.\n\n#### Granted Permissions\n\nAll dialog types are enabled.\n\n\n\n#### This default permission set includes:\n\n- `allow-message`\n- `allow-save`\n- `allow-open`"
+        },
+        {
+          "description": "Enables the ask command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `allow-message` and will be removed in v3)",
+          "type": "string",
+          "const": "dialog:allow-ask",
+          "markdownDescription": "Enables the ask command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `allow-message` and will be removed in v3)"
+        },
+        {
+          "description": "Enables the confirm command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `allow-message` and will be removed in v3)",
+          "type": "string",
+          "const": "dialog:allow-confirm",
+          "markdownDescription": "Enables the confirm command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `allow-message` and will be removed in v3)"
+        },
+        {
+          "description": "Enables the message command without any pre-configured scope.",
+          "type": "string",
+          "const": "dialog:allow-message",
+          "markdownDescription": "Enables the message command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the open command without any pre-configured scope.",
+          "type": "string",
+          "const": "dialog:allow-open",
+          "markdownDescription": "Enables the open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the save command without any pre-configured scope.",
+          "type": "string",
+          "const": "dialog:allow-save",
+          "markdownDescription": "Enables the save command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the ask command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `deny-message` and will be removed in v3)",
+          "type": "string",
+          "const": "dialog:deny-ask",
+          "markdownDescription": "Denies the ask command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `deny-message` and will be removed in v3)"
+        },
+        {
+          "description": "Denies the confirm command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `deny-message` and will be removed in v3)",
+          "type": "string",
+          "const": "dialog:deny-confirm",
+          "markdownDescription": "Denies the confirm command without any pre-configured scope. (**DEPRECATED**: This is now an alias to `deny-message` and will be removed in v3)"
+        },
+        {
+          "description": "Denies the message command without any pre-configured scope.",
+          "type": "string",
+          "const": "dialog:deny-message",
+          "markdownDescription": "Denies the message command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the open command without any pre-configured scope.",
+          "type": "string",
+          "const": "dialog:deny-open",
+          "markdownDescription": "Denies the open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the save command without any pre-configured scope.",
+          "type": "string",
+          "const": "dialog:deny-save",
+          "markdownDescription": "Denies the save command without any pre-configured scope."
         },
         {
           "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-snapshot`\n- `allow-create`\n- `allow-rename`\n- `allow-remove`\n- `allow-reorder`\n- `allow-assign`\n- `allow-unassign`\n- `allow-set-alias`\n- `allow-set-labels`",

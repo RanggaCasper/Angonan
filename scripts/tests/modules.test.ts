@@ -10,7 +10,8 @@ const read = (m: object) => {
 it('rejects combinations that cannot work', () => {
   expect(() => read({ sync: true, control: false })).toThrow(/membutuhkan "control"/)
   expect(() => read({ control: true, mirror: false })).toThrow(/membutuhkan "mirror"/)
-  expect(() => read({ batch: true })).toThrow(/belum tersedia/)
+  expect(() => read({ api: true })).toThrow(/belum tersedia/)
+  expect(() => read({ automation: true })).toThrow(/membutuhkan "control"/)
   expect(() => read({ typo: true })).toThrow(/tidak dikenal/)
 })
 

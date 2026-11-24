@@ -44,9 +44,11 @@ pub trait AdbPort: Send + Sync {
     /// Binary-safe output without a PTY (`exec:`).
     async fn exec_out(&self, id: &DeviceId, command: &str) -> AppResult<Vec<u8>>;
     async fn push(&self, id: &DeviceId, data: &[u8], remote: &str, mode: u32) -> AppResult<()>;
-    async fn push_file(&self, id: &DeviceId, local: &Path, remote: &str, progress: Progress) -> AppResult<()>;
+    async fn push_file(&self, id: &DeviceId, local: &Path, remote: &str, progress: Progress)
+    -> AppResult<()>;
     /// Writes to `local` only after everything arrived.
-    async fn pull_file(&self, id: &DeviceId, remote: &str, local: &Path, progress: Progress) -> AppResult<()>;
+    async fn pull_file(&self, id: &DeviceId, remote: &str, local: &Path, progress: Progress)
+    -> AppResult<()>;
     /// Raw device service, e.g. `localabstract:name` or `shell:cmd`.
     async fn open(&self, id: &DeviceId, service: &str) -> AppResult<BoxedDuplex>;
 }

@@ -92,8 +92,8 @@ impl AdbService {
     /// Switches a USB device to wireless and connects to it. Returns its address.
     pub async fn wireless_enable(&self, id: &DeviceId) -> AppResult<String> {
         let out = self.client.shell(id, "ip -f inet addr show").await?.text();
-        let ip = wireless::parse_wlan_ip(&out)
-            .ok_or_else(|| AppError::adb("the device has no Wi-Fi address"))?;
+        let ip =
+            wireless::parse_wlan_ip(&out).ok_or_else(|| AppError::adb("the device has no Wi-Fi address"))?;
         wireless::enable(self.client.port(), id, ip).await
     }
 

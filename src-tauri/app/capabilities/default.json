@@ -14,6 +14,9 @@
     "control:default",
     "sync:default",
     "templates:default",
-    "groups:default"
+    "groups:default",
+    "batch:default",
+    "automation:default",
+    "dialog:allow-open"
   ]
 }

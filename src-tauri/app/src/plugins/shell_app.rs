@@ -22,6 +22,8 @@ pub fn modules() -> Vec<ModuleInfo> {
         ("sync", cfg!(feature = "sync")),
         ("templates", cfg!(feature = "templates")),
         ("groups", cfg!(feature = "groups")),
+        ("batch", cfg!(feature = "batch")),
+        ("automation", cfg!(feature = "automation")),
     ]
     .into_iter()
     .map(|(name, enabled)| ModuleInfo { name: name.into(), enabled })

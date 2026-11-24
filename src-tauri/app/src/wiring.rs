@@ -14,7 +14,7 @@ const ENV_DATA_DIR: &str = "ANGONAN_DATA_DIR";
 const ENV_ADB_PORT: &str = "ANGONAN_ADB_PORT";
 
 pub fn run() {
-    let mut builder = tauri::Builder::default();
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
     for p in plugins::all() {
         builder = builder.plugin(p);
     }
@@ -110,6 +110,14 @@ async fn setup(app: &mut App) -> AppResult<()> {
         server
     };
 
+    #[cfg(feature = "groups")]
+    let groups = {
+        let groups = Arc::new(angonan_groups::GroupsService::new(db.clone(), bus.clone())?);
+        plugins::forward::<angonan_groups::GroupsChanged, _>(&handle, &bus, plugins::groups::GroupsUpdated);
+        app.manage(groups.clone());
+        groups
+    };
+
     #[cfg(feature = "control")]
     {
         use angonan_control::{ControlHub, ControlState, InputHandler, SyncManager};
@@ -127,19 +135,43 @@ async fn setup(app: &mut App) -> AppResult<()> {
         plugins::forward::<ControlState, _>(&handle, &bus, plugins::control::ControlStateChanged);
         #[cfg(feature = "sync")]
         plugins::forward::<angonan_control::SyncState, _>(&handle, &bus, plugins::sync::SyncChanged);
+        #[cfg(feature = "automation")]
+        {
+            use angonan_automation::{AutomationService, Ports};
+            use plugins::automation as p;
+            let automation = AutomationService::new(
+                db.clone(),
+                Ports {
+                    bus: bus.clone(),
+                    input: Arc::new(angonan_control::InputDriver(hub.clone())),
+                    adb: adb.port(),
+                    directory: adb.clone(),
+                    #[cfg(feature = "groups")]
+                    groups: Some(groups.clone()),
+                    #[cfg(not(feature = "groups"))]
+                    groups: None,
+                },
+            )?;
+            spawn(automation.clone().run());
+            plugins::forward::<angonan_automation::RunUpdate, _>(&handle, &bus, p::RunUpdated);
+            plugins::forward::<angonan_automation::LogLine, _>(&handle, &bus, p::ScriptLogged);
+            plugins::forward::<angonan_automation::RecorderState, _>(&handle, &bus, p::RecorderChanged);
+            plugins::forward::<angonan_automation::LibraryChanged, _>(&handle, &bus, p::LibraryUpdated);
+            app.manage(automation);
+        }
         app.manage(hub);
         app.manage(sync);
     }
 
+    #[cfg(feature = "batch")]
+    {
+        let batch = angonan_batch::BatchService::new(adb.port(), adb.clone(), bus.clone());
+        plugins::forward::<angonan_batch::JobUpdate, _>(&handle, &bus, plugins::batch::JobUpdated);
+        app.manage(batch);
+    }
+
     #[cfg(feature = "templates")]
     app.manage(Arc::new(angonan_templates::TemplatesService::new(db.clone())?));
-
-    #[cfg(feature = "groups")]
-    {
-        let groups = angonan_groups::GroupsService::new(db.clone(), bus.clone())?;
-        plugins::forward::<angonan_groups::GroupsChanged, _>(&handle, &bus, plugins::groups::GroupsUpdated);
-        app.manage(Arc::new(groups));
-    }
 
     let realtime = RealtimeServer::bind(origins(&handle), handlers).await?;
     app.manage(realtime.endpoint());
