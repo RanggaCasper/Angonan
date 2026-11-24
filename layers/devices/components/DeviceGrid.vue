@@ -84,7 +84,7 @@ function metaOf(device: Device): string {
             :detail-label="t('details.open', { name: store.nameOf(device.id) })"
             :openable="device.state === 'online' && media.length > 0"
             @open="open(device)"
-            @toggle="store.toggle(device.id, { range: $event.shiftKey })"
+            @toggle="store.toggle(device.id, { range: $event })"
             @details="details('details', device.id)"
           >
             <template #media>

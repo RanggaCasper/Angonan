@@ -11,3 +11,4 @@ third_party/bin/
 .env.*
 playwright-report/
 test-results/
+e2e/out/

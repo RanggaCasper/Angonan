@@ -1,0 +1,1 @@
+{ "nav": "Main navigation", "close": "Close", "moduleMismatch": "The backend lacks these modules: {modules}. Rebuild the application." }

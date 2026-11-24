@@ -1,0 +1,31 @@
+{
+  "nav": "Pengaturan",
+  "title": "Pengaturan",
+  "language": "Bahasa",
+  "save": "Simpan",
+  "saved": "Pengaturan disimpan.",
+  "range": "{min} sampai {max}",
+  "group": { "general": "Umum", "thumb": "Video grid", "full": "Video jendela kontrol", "load": "Beban", "adb": "ADB", "about": "Tentang" },
+  "groupHint": {
+    "thumb": "Nilai kecil membuat lebih banyak HP bisa tampil bersamaan.",
+    "full": "Dipakai saat satu HP dibuka penuh.",
+    "load": "Turunkan bila PC atau hub USB kewalahan. Jumlah pekerja decode berlaku setelah aplikasi dibuka ulang.",
+    "adb": "Mengganti port atau lokasi akan menyambung ulang semua HP."
+  },
+  "field": {
+    "maxSize": "Sisi terpanjang (piksel)",
+    "maxFps": "Frame per detik",
+    "bitRate": "Bitrate (bit/detik)",
+    "maxConcurrentStarts": "Layar yang dinyalakan bersamaan",
+    "warmSeconds": "Jeda sebelum stream tersembunyi dimatikan (detik)",
+    "decoderWorkers": "Pekerja decode video",
+    "maxControlWindows": "Jendela kontrol maksimum",
+    "port": "Port server ADB",
+    "adbPath": "Lokasi adb"
+  },
+  "adbPathHint": "Kosongkan untuk memakai adb bawaan Angonan.",
+  "restart": "Mulai ulang server ADB",
+  "restartConfirm": "Klik lagi. Aplikasi lain yang memakai ADB ikut terputus",
+  "about": "Angonan memakai komponen open source berikut:",
+  "licenses": "Teks lisensi lengkap ada di THIRD_PARTY_LICENSES.md di folder aplikasi."
+}

@@ -1,0 +1,31 @@
+{
+  "nav": "Settings",
+  "title": "Settings",
+  "language": "Language",
+  "save": "Save",
+  "saved": "Settings saved.",
+  "range": "{min} to {max}",
+  "group": { "general": "General", "thumb": "Grid video", "full": "Control window video", "load": "Load", "adb": "ADB", "about": "About" },
+  "groupHint": {
+    "thumb": "Small values let more phones be shown at once.",
+    "full": "Used while one phone is open in full.",
+    "load": "Lower these if the PC or USB hub cannot keep up. The number of decoder workers applies after a restart.",
+    "adb": "Changing the port or location reconnects all phones."
+  },
+  "field": {
+    "maxSize": "Longest side (pixels)",
+    "maxFps": "Frames per second",
+    "bitRate": "Bit rate (bit/s)",
+    "maxConcurrentStarts": "Screens started at the same time",
+    "warmSeconds": "Delay before a hidden stream stops (seconds)",
+    "decoderWorkers": "Video decoder workers",
+    "maxControlWindows": "Maximum control windows",
+    "port": "ADB server port",
+    "adbPath": "Location of adb"
+  },
+  "adbPathHint": "Leave empty to use the adb that comes with Angonan.",
+  "restart": "Restart ADB server",
+  "restartConfirm": "Click again. Other applications using ADB are disconnected too",
+  "about": "Angonan uses these open source components:",
+  "licenses": "Full license texts are in THIRD_PARTY_LICENSES.md in the application folder."
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Grup",
+  "all": "Semua perangkat",
+  "empty": "Buat grup, lalu seret ubin HP ke sini.",
+  "newName": "Nama grup baru",
+  "add": "Tambah",
+  "select": "Pilih semua HP di grup ini",
+  "selectNamed": "Pilih semua HP di grup {name}",
+  "edit": "Ubah grup",
+  "editNamed": "Ubah grup {name}",
+  "editTitle": "Ubah grup",
+  "close": "Tutup",
+  "name": "Nama",
+  "up": "Naikkan",
+  "down": "Turunkan",
+  "remove": "Hapus grup",
+  "removeConfirm": "Klik lagi untuk menghapus",
+  "save": "Simpan",
+  "removeSelected": "Keluarkan {n} HP dari grup",
+  "alias": "Alias",
+  "labels": "Label",
+  "labelsHint": "Pisahkan dengan koma."
+}

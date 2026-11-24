@@ -13,10 +13,10 @@ defineProps<{
   meta?: string
   openable?: boolean
 }>()
-const emit = defineEmits<{ open: []; toggle: [event: MouseEvent]; details: [] }>()
+const emit = defineEmits<{ open: []; toggle: [range: boolean]; details: [] }>()
 
 function activate(event: MouseEvent): void {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) emit('toggle', event)
+  if (event.ctrlKey || event.metaKey || event.shiftKey) emit('toggle', event.shiftKey)
   else emit('open')
 }
 </script>
@@ -28,8 +28,8 @@ function activate(event: MouseEvent): void {
         type="checkbox"
         :checked="selected"
         :aria-label="selectLabel"
-        @click.prevent.stop="emit('toggle', $event)"
-        @keydown.space.prevent="emit('toggle', new MouseEvent('click'))"
+        @click.prevent.stop="emit('toggle', $event.shiftKey)"
+        @keydown.space.prevent="emit('toggle', false)"
       />
       <span class="name" :title="name">{{ name }}</span>
       <button type="button" class="more" :aria-label="detailLabel" :title="detailLabel" @click.stop="emit('details')">⋯</button>

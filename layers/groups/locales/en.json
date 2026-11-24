@@ -1,0 +1,23 @@
+{
+  "title": "Groups",
+  "all": "All devices",
+  "empty": "Create a group, then drag phone tiles here.",
+  "newName": "New group name",
+  "add": "Add",
+  "select": "Select all phones of this group",
+  "selectNamed": "Select all phones of group {name}",
+  "edit": "Edit group",
+  "editNamed": "Edit group {name}",
+  "editTitle": "Edit group",
+  "close": "Close",
+  "name": "Name",
+  "up": "Move up",
+  "down": "Move down",
+  "remove": "Delete group",
+  "removeConfirm": "Click again to delete",
+  "save": "Save",
+  "removeSelected": "Remove {n} phones from group",
+  "alias": "Alias",
+  "labels": "Labels",
+  "labelsHint": "Separate with commas."
+}

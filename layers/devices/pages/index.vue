@@ -107,7 +107,7 @@ section {
   border-bottom: 1px solid var(--line);
 }
 input[type='search'] {
-  width: 200px;
+  width: 250px;
   height: 30px;
   padding: 0 10px;
   border: 1px solid var(--line);

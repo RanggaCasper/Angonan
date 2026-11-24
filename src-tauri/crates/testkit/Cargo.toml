@@ -7,3 +7,7 @@ publish.workspace = true
 
 [dependencies]
 tokio.workspace = true
+
+[[bin]]
+name = "fake-adb"
+path = "src/bin/fake_adb.rs"

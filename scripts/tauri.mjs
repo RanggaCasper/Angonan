@@ -6,7 +6,8 @@ import { cargoFeatures, root } from './modules.mjs'
 const [command, ...rest] = process.argv.slice(2)
 const features = cargoFeatures().join(',')
 const cli = path.join(root, 'node_modules/@tauri-apps/cli/tauri.js')
-const args = [cli, command, '--no-default-features', ...(features ? ['--features', features] : []), ...rest]
+// Everything after -- goes to cargo.
+const args = [cli, command, ...rest, '--', '--no-default-features', ...(features ? ['--features', features] : [])]
 // The CLI finds the project in the working directory.
 const r = spawnSync(process.execPath, args, { cwd: path.join(root, 'src-tauri/app'), stdio: 'inherit' })
 process.exit(r.status ?? 1)
