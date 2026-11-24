@@ -64,6 +64,7 @@ struct Listener {
     fps: u32,
     accepted: usize,
     stop: Arc<Notify>,
+    reset: Arc<Notify>,
 }
 
 struct State {
@@ -298,6 +299,7 @@ async fn serve_device(
                 fps: arg("max_fps").and_then(|v| v.parse().ok()).unwrap_or(30),
                 accepted: 0,
                 stop: stop.clone(),
+                reset: Arc::new(Notify::new()),
             },
         );
         record(&state, &serial, |r| {
@@ -407,10 +409,10 @@ async fn serve_scrcpy(
             let n = l.accepted;
             l.accepted += 1;
             let is_video = l.video && n == 0;
-            (is_video, l.video, n, l.control, l.max_size, l.fps, l.stop.clone())
+            (is_video, l.video, n, l.control, l.max_size, l.fps, l.stop.clone(), l.reset.clone())
         })
     };
-    let Some((is_video, session_has_video, n, _control, max_size, fps, stop)) = info else {
+    let Some((is_video, session_has_video, n, _control, max_size, fps, stop, reset)) = info else {
         return fail(&mut sock, "closed").await;
     };
     sock.write_all(b"OKAY").await?;
@@ -427,13 +429,22 @@ async fn serve_scrcpy(
             let mut head = vec![0x80, 0, 0, 0];
             head.extend(size.0.to_be_bytes());
             head.extend(size.1.to_be_bytes());
-            sock.write_all(&head).await?;
             let mut tick = tokio::time::interval(Duration::from_micros(1_000_000 / fps.max(1) as u64));
             let mut pts = 0u64;
+            let mut restart = true;
             loop {
+                if std::mem::take(&mut restart) {
+                    sock.write_all(&head).await?;
+                }
                 for p in &clip.packets {
                     if !p.config {
-                        tick.tick().await;
+                        tokio::select! {
+                            _ = tick.tick() => {}
+                            _ = reset.notified() => {
+                                restart = true;
+                                break;
+                            }
+                        }
                         pts += 1_000_000 / fps.max(1) as u64;
                     }
                     let flags = match (p.config, p.key) {
@@ -476,6 +487,9 @@ async fn serve_scrcpy(
         // Acknowledge SET_CLIPBOARD like the real server does.
         pending.extend(&buf[..got]);
         while let Some(len) = message_len(&pending) {
+            if pending[0] == 17 {
+                reset.notify_one();
+            }
             if pending[0] == 9 {
                 let mut ack = vec![1u8];
                 ack.extend(&pending[1..9]);

@@ -111,6 +111,20 @@ try {
     await page.locator('.grid').evaluate((e) => e.scrollTo(0, 0))
   })
 
+  await step('every visible online tile shows video after scrolling and filtering', async () => {
+    const search = page.getByRole('searchbox')
+    for (let i = 0; i < 4; i++) {
+      await search.fill(`FAKE00${i}`)
+      await page.waitForTimeout(150 + i * 400)
+      await page.locator('.grid').evaluate((e, i) => e.scrollTo(0, i * 700), i)
+      await search.fill('')
+      await page.waitForTimeout(100)
+    }
+    await page.locator('.grid').evaluate((e) => e.scrollTo(0, 0))
+    await page.waitForFunction(() => document.querySelectorAll('article.tile .note').length === 0, null, { timeout: 6000 })
+    await page.waitForFunction(() => [...document.querySelectorAll('.video')].every((v) => v.querySelectorAll('canvas').length === 1), null, { timeout: 3000 })
+  })
+
   await step('creates a group and drags a tile into it', async () => {
     await page.getByPlaceholder('Nama grup baru').fill('Toko A')
     await page.getByRole('button', { name: 'Tambah' }).click()
@@ -218,6 +232,11 @@ try {
     await control.locator('.stats').getByText(/^\d+×\d+$/).waitFor()
     await control.getByRole('button', { name: 'Putar layar' }).click()
     await control.close()
+  })
+
+  await step('tiles still show video after all of this', async () => {
+    await page.waitForFunction(() => document.querySelectorAll('article.tile .note').length === 0, null, { timeout: 6000 })
+    await page.screenshot({ path: path.join(out, '7-grid-after.png') })
   })
 
   await step('settings save, validate and switch language', async () => {

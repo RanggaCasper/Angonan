@@ -223,9 +223,8 @@ impl StreamHub {
         let start = {
             let mut i = entry.inner.lock().expect("poisoned");
             let mut sub = Subscriber { profile, handle, tx, need_key: true };
-            if i.state == StreamLifecycle::Live || i.state == StreamLifecycle::Warm {
-                replay_header(&mut sub, i.size, i.config.as_ref());
-            }
+            // Known from the session's first packet on, whatever the state says.
+            replay_header(&mut sub, i.size, i.config.as_ref());
             i.subs.insert(key, sub);
             !std::mem::replace(&mut i.running, true)
         };
@@ -320,6 +319,11 @@ impl StreamHub {
         profile: VideoProfile,
         backoff: &mut Duration,
     ) -> AppResult<()> {
+        {
+            // Headers of the previous session must not reach new subscribers.
+            let mut i = entry.inner.lock().expect("poisoned");
+            (i.size, i.config) = (None, None);
+        }
         self.set_state(entry, StreamLifecycle::Starting, None);
         let failed = |e: &dyn std::fmt::Display| AppError::StreamFailed {
             id: entry.id.clone(),

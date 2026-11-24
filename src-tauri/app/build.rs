@@ -1,6 +1,6 @@
 use tauri_build::{Attributes, DefaultPermissionRule, InlinedPlugin};
 
-/// Plugin name and commands. `tests/permissions.rs` keeps this in step with the code.
+/// Plugin name and commands. `scripts/check-boundaries.mjs` keeps this in step with the code.
 const PLUGINS: &[(&str, &[&str])] = &[
     ("shell-app", &["get_modules", "get_realtime_endpoint", "open_control_window", "close_control_window"]),
     ("settings", &["get", "set"]),

@@ -1,6 +1,8 @@
 import { computed, shallowReactive, type ComputedRef } from 'vue'
 import type { AppSlots } from '../index'
 
+export type SlotName = keyof AppSlots
+
 export type Contribution<K extends keyof AppSlots> = AppSlots[K] & { id: string; order: number }
 
 const slots = shallowReactive(new Map<keyof AppSlots, Contribution<keyof AppSlots>[]>())
