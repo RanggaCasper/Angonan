@@ -25,7 +25,11 @@ export default defineNuxtConfig({
     pageTransition: false,
   },
   experimental: { payloadExtraction: false, appManifest: false },
-  nitro: { prerender: { routes: ['/', '/control', '/settings', '/batch', '/automation'], crawlLinks: false, failOnError: false } },
+  nitro: {
+    // Lets builds continue while another program holds app/.output open.
+    ...(process.env.ANGONAN_WEB_OUT ? { output: { dir: process.env.ANGONAN_WEB_OUT } } : {}),
+    prerender: { routes: ['/', '/control', '/settings', '/batch', '/automation'], crawlLinks: false, failOnError: false },
+  },
   vite: {
     clearScreen: false,
     server: { strictPort: true, fs: { allow: [dir('..')] } },
