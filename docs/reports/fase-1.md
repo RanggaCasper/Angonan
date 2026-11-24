@@ -17,8 +17,13 @@ RTX 3050 Laptop, Windows 11. Installer: `Angonan_0.1.0_x64-setup.exe`, 9,9 MB.
 
 ### Belum, atau terbatas
 
-- **Belum diuji di HP fisik** secara sengaja (K7 belum dijawab). Bandwidth USB, hub, dan
-  encoder pabrikan belum terukur.
+- **HP fisik baru diuji sebagian** (Xiaomi 24069PC21G, Android 16, USB): daftar perangkat,
+  video thumbnail dan penuh, ketuk tepat sasaran, geser, tombol Home, dan server berhenti saat
+  stream ditutup. Belum: ketik serentak, rotasi (Setelan di HP ini terkunci potret), banyak HP
+  sekaligus, bandwidth USB, dan hub.
+- **Bug yang ditemukan di HP fisik dan sudah diperbaiki:** sentuhan bergeser ke kiri-atas,
+  karena layar virtual scrcpy terdaftar sebelum layar asli di sebagian HP. Emulator tidak
+  menunjukkannya; kini HP tiruan dan test emulator meniru kondisi itu.
 - **Android 6:** teks non-ASCII hanya sampai clipboard dan perlu ditempel manual (batas scrcpy).
 - **Rotasi** bisa berbalik sendiri bila rotasi otomatis di HP aktif (perilaku scrcpy/Android).
 - **"Terkirim"** pada ketik serentak berarti clipboard HP sudah terisi dan tombol tempel sudah
@@ -33,7 +38,7 @@ RTX 3050 Laptop, Windows 11. Installer: `Angonan_0.1.0_x64-setup.exe`, 9,9 MB.
 | Tingkat | Jumlah |
 |---|--:|
 | Vitest (7 layer + konfigurasi modul) | 59 |
-| `cargo test` (unit + integrasi HP tiruan) | 74 |
+| `cargo test` (unit + integrasi HP tiruan) | 76 |
 | Android emulator API 23 + 34 | 7 |
 | Aplikasi rilis di WebView2 (`e2e/ui.mjs`) | 16 |
 | Kombinasi modul mati | 6 |

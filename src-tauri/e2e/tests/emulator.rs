@@ -15,7 +15,8 @@ use angonan_realtime::{RealtimeEndpoint, RealtimeServer};
 use angonan_storage::SqliteDatabase;
 use angonan_stream::{ScrcpyServer, StreamHub, StreamLifecycle, VideoHandler};
 use bytes::Bytes;
-use futures_util::{SinkExt, StreamExt};
+use futures_util::{FutureExt, SinkExt, StreamExt};
+use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -127,10 +128,8 @@ impl Stack {
     /// Taps through the same socket the app uses.
     async fn tap(&self, ws: &mut Ws, id: &DeviceId, (x, y): (f32, f32)) {
         // Dialogs and bars make the dump root smaller than the display.
-        let cur = self
-            .sh(id, "dumpsys window displays | grep -A1 'mDisplayId=0' | grep -o 'cur=[0-9x]*' | head -1")
-            .await;
-        let (w, h) = cur.trim().trim_start_matches("cur=").split_once('x').unwrap();
+        let cur = self.sh(id, SIZE).await;
+        let (w, h) = cur.trim().split_once('x').unwrap();
         let (x, y) = (x / w.parse::<f32>().unwrap(), y / h.parse::<f32>().unwrap());
         for phase in ["down", "up"] {
             send(
@@ -150,6 +149,8 @@ async fn send(ws: &mut Ws, s: &str) {
     ws.send(Message::Text(s.to_owned().into())).await.unwrap();
 }
 
+const SIZE: &str =
+    "dumpsys window displays | grep -A1 'mDisplayId=0' | grep -o 'cur=[0-9x]*' | head -1 | cut -c5-";
 const FOCUS: &str = "dumpsys window | grep mCurrentFocus";
 
 #[tokio::test(flavor = "multi_thread")]
@@ -218,6 +219,9 @@ async fn streams_h264_in_both_profiles() {
 async fn hidden_streams_stop_the_server_on_the_device() {
     let s = stack().await;
     let d = s.online().remove(0);
+    let running =
+        "cat /proc/*/cmdline 2>/dev/null | tr '\\0' ' ' | grep -o 'com.genymobile.scrcpy.[S]erver 5' | wc -l";
+    let others = s.sh(&d.id, running).await;
     let mut ws = s.dial("video").await;
     send(&mut ws, &format!(r#"{{"t":"sub","id":"{}","handle":1,"profile":"thumb"}}"#, d.id)).await;
     for _ in 0..200 {
@@ -226,13 +230,11 @@ async fn hidden_streams_stop_the_server_on_the_device() {
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
-    let running =
-        "cat /proc/*/cmdline 2>/dev/null | tr '\\0' ' ' | grep -o 'com.genymobile.scrcpy.[S]erver 5' | wc -l";
-    assert_ne!(s.sh(&d.id, running).await.trim(), "0");
+    assert_ne!(s.sh(&d.id, running).await, others);
     send(&mut ws, r#"{"t":"unsub","handle":1}"#).await;
     tokio::time::sleep(Duration::from_secs(8)).await;
     assert_eq!(s.stream.stats()[0].state, StreamLifecycle::Cold);
-    assert_eq!(s.sh(&d.id, running).await.trim(), "0", "server still running");
+    assert_eq!(s.sh(&d.id, running).await, others, "server still running");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -245,6 +247,12 @@ async fn touch_swipe_and_keys_act_on_the_device() {
         s.until(id, FOCUS, "settings open", |o| o.contains("ettings")).await;
         tokio::time::sleep(Duration::from_secs(2)).await;
 
+        // As in the app, the screen is mirrored meanwhile. On some phones scrcpy's virtual
+        // display is then listed before the real one, which once scaled every touch.
+        let mut video = s.dial("video").await;
+        send(&mut video, &format!(r#"{{"t":"sub","id":"{id}","handle":1,"profile":"full"}}"#)).await;
+        let drain = tokio::spawn(async move { while let Some(Ok(_)) = video.next().await {} });
+        tokio::time::sleep(Duration::from_secs(3)).await;
         let mut ws = s.dial("input").await;
         send(&mut ws, &format!(r#"{{"t":"open","id":"{id}"}}"#)).await;
         tokio::time::sleep(Duration::from_secs(3)).await;
@@ -271,19 +279,38 @@ async fn touch_swipe_and_keys_act_on_the_device() {
             }
         }
 
-        // A tap on a row in the middle of the screen opens it.
-        let row = after
+        // A tap on a row opens the page of that row, not of one above it.
+        let cur = s.sh(id, SIZE).await;
+        let height: f32 = cur.trim().split_once('x').unwrap().1.parse().unwrap();
+        let (title, at) = after
             .split("<node ")
             .filter(|n| n.contains(":id/title\""))
-            .filter_map(|n| find(&format!("<node {n}"), ":id/title\""))
-            .find(|(_, y)| (500.0..1400.0).contains(y))
-            .expect("a settings row in the middle of the screen");
-        s.tap(&mut ws, id, row).await;
-        s.until(id, DUMP, "page opens", |o| o.contains("<node") && o != after).await;
+            .filter_map(|n| {
+                let title = n.split("text=\"").nth(1)?.split('"').next()?.to_owned();
+                Some((title, find(&format!("<node {n}"), ":id/title\"")?))
+            })
+            .filter(|(t, (_, y))| !t.is_empty() && (0.3..0.85).contains(&(y / height)))
+            .last()
+            .expect("a settings row");
+        s.tap(&mut ws, id, at).await;
+        let page = s.until(id, DUMP, "page opens", |o| o.contains("<node") && o != after).await;
+        let words: Vec<_> = title.split([' ', '&']).filter(|w| w.len() > 3).collect();
+        println!("{id}: tapped \"{title}\" at {at:?} of {}", cur.trim());
+        assert!(
+            page.contains(&title) || words.iter().any(|w| page.contains(w)),
+            "tapped \"{title}\" but another page opened: {page}"
+        );
+        drain.abort();
         s.control.key_action(&s.sync, id, KeyAction::Home).await.unwrap();
         s.until(id, FOCUS, "home", |o| o.to_lowercase().contains("launcher")).await;
         println!("{id} API {:?}: swipe and Home ok", d.api_level);
     }
+}
+
+/// Somebody may be using the phone: never tap or type into another app.
+async fn in_front(s: &Stack, id: &DeviceId, app: &str) {
+    let focus = s.sh(id, FOCUS).await;
+    assert!(focus.contains(app), "{id}: {app} is not in front: {focus}");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -292,17 +319,29 @@ async fn unicode_text_arrives_in_a_field() {
     let s = stack().await;
     for d in s.online() {
         let id = &d.id;
-        s.sh(id, "am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact").await;
+        // A phone may ask where to keep contacts, which is its owner's choice:
+        // phones use the search field of Settings instead.
+        let phone = d.transport != Transport::Emulator;
+        let app = if phone { "ettings" } else { "ontact" };
+        if phone {
+            s.sh(id, "am force-stop com.android.settings; am start -a android.settings.SETTINGS").await;
+        } else {
+            s.sh(id, "am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact").await;
+        }
         tokio::time::sleep(Duration::from_secs(6)).await;
         let mut ws = s.dial("input").await;
+        in_front(&s, id, app).await;
         let screen = s.until(id, DUMP, "editor", |o| o.contains("<node")).await;
+        let first = if phone { "android:id/input\"" } else { "text=\"KEEP LOCAL\"" };
         // First run on Android 6 asks where to keep contacts.
-        if let Some(at) = find(&screen, "text=\"KEEP LOCAL\"").or(find(&screen, "text=\"Keep local\"")) {
+        if let Some(at) = find(&screen, first).or(find(&screen, "text=\"Keep local\"")) {
             s.tap(&mut ws, id, at).await;
         }
         let screen =
             s.until(id, DUMP, "field", |o| find(o, "class=\"android.widget.EditText\"").is_some()).await;
+        in_front(&s, id, app).await;
         s.tap(&mut ws, id, find(&screen, "class=\"android.widget.EditText\"").unwrap()).await;
+        in_front(&s, id, app).await;
         let api = d.api_level.unwrap();
         let text = if api >= 24 { "Halo 🙂 dunia é" } else { "Halo dunia" };
         let r = s.control.type_text(vec![id.clone()], text.into()).await.unwrap();
@@ -317,6 +356,7 @@ async fn unicode_text_arrives_in_a_field() {
             assert_eq!(r[0].status, TextStatus::ManualPaste);
         }
         s.sh(id, "am force-stop com.android.contacts; am force-stop com.google.android.contacts").await;
+        s.control.key_action(&s.sync, id, KeyAction::Home).await.unwrap();
     }
 }
 
@@ -356,18 +396,35 @@ async fn screenshot_and_rotation() {
         let shot = s.control.screenshot(&d.id).await.unwrap();
         let png = std::fs::read(&shot.path).unwrap();
         assert!(png.starts_with(b"\x89PNG") && png.len() > 1000, "{} bytes", png.len());
-        let cmd = "dumpsys window displays | grep -A1 'mDisplayId=0' | grep -o 'cur=[0-9x]*' | head -1";
         s.sh(&d.id, "am force-stop com.android.settings; am start -a android.settings.SETTINGS").await;
         s.until(&d.id, FOCUS, "settings", |o| o.contains("ettings")).await;
         tokio::time::sleep(Duration::from_secs(2)).await;
-        // With auto-rotate on, Android 6 turns back to the sensor orientation at once.
-        s.sh(&d.id, "settings put system accelerometer_rotation 0").await;
-        tokio::time::sleep(Duration::from_secs(1)).await;
-        let before = s.sh(&d.id, cmd).await;
-        s.control.rotate(&s.sync, &d.id).await.unwrap();
-        s.until(&d.id, cmd, "rotated", |o| o != before).await;
-        s.control.rotate(&s.sync, &d.id).await.unwrap();
-        s.until(&d.id, cmd, "rotated back", |o| o == before).await;
+        let keep = s
+            .sh(&d.id, "settings get system accelerometer_rotation; settings get system user_rotation")
+            .await;
+        let keep: Vec<_> = keep.split_whitespace().map(str::to_owned).collect();
+        let outcome = AssertUnwindSafe(async {
+            // With auto-rotate on, Android 6 turns back to the sensor orientation at once.
+            s.sh(&d.id, "settings put system accelerometer_rotation 0").await;
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            let before = s.sh(&d.id, SIZE).await;
+            s.control.rotate(&s.sync, &d.id).await.unwrap();
+            s.until(&d.id, SIZE, "rotated", |o| o != before).await;
+            s.control.rotate(&s.sync, &d.id).await.unwrap();
+            s.until(&d.id, SIZE, "rotated back", |o| o == before).await;
+        })
+        .catch_unwind()
+        .await;
+        s.sh(
+            &d.id,
+            &format!(
+                "settings put system user_rotation {}; settings put system accelerometer_rotation {}",
+                keep[1], keep[0]
+            ),
+        )
+        .await;
+        s.control.key_action(&s.sync, &d.id, KeyAction::Home).await.unwrap();
+        outcome.expect("rotation");
         println!("{}: screenshot {} bytes, rotation ok", d.id, png.len());
     }
 }

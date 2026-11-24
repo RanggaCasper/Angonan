@@ -7,7 +7,18 @@ import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
 
-export async function launch({ exe, devices, adbPort, cdpPort }) {
+/** WebView2 on a fresh machine may not open its debugging port at the first start. */
+export async function launch(options) {
+  try {
+    return await start(options)
+  } catch (e) {
+    console.warn(`retry: ${e.message}`)
+    await new Promise((r) => setTimeout(r, 3000))
+    return start(options)
+  }
+}
+
+async function start({ exe, devices, adbPort, cdpPort }) {
   const fake = spawn(path.join(root, 'src-tauri/target/release/fake-adb.exe'), [String(adbPort), String(devices)])
   // A space and a dot, like many Windows user names.
   const data = mkdtempSync(path.join(tmpdir(), 'angonan e2e. '))
