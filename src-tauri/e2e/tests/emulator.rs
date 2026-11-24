@@ -127,7 +127,9 @@ impl Stack {
     /// Taps through the same socket the app uses.
     async fn tap(&self, ws: &mut Ws, id: &DeviceId, (x, y): (f32, f32)) {
         // Dialogs and bars make the dump root smaller than the display.
-        let cur = self.sh(id, "dumpsys window displays | grep -o 'cur=[0-9x]*' | head -1").await;
+        let cur = self
+            .sh(id, "dumpsys window displays | grep -A1 'mDisplayId=0' | grep -o 'cur=[0-9x]*' | head -1")
+            .await;
         let (w, h) = cur.trim().trim_start_matches("cur=").split_once('x').unwrap();
         let (x, y) = (x / w.parse::<f32>().unwrap(), y / h.parse::<f32>().unwrap());
         for phase in ["down", "up"] {
@@ -354,7 +356,7 @@ async fn screenshot_and_rotation() {
         let shot = s.control.screenshot(&d.id).await.unwrap();
         let png = std::fs::read(&shot.path).unwrap();
         assert!(png.starts_with(b"\x89PNG") && png.len() > 1000, "{} bytes", png.len());
-        let cmd = "dumpsys window displays | grep -o 'cur=[0-9x]*' | head -1";
+        let cmd = "dumpsys window displays | grep -A1 'mDisplayId=0' | grep -o 'cur=[0-9x]*' | head -1";
         s.sh(&d.id, "am force-stop com.android.settings; am start -a android.settings.SETTINGS").await;
         s.until(&d.id, FOCUS, "settings", |o| o.contains("ettings")).await;
         tokio::time::sleep(Duration::from_secs(2)).await;

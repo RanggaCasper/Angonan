@@ -259,7 +259,12 @@ fn shell_reply(d: &FakeDevice, cmd: &str) -> (String, u8) {
     }
     if cmd.contains("dumpsys window") {
         let (w, h) = d.size;
-        return (format!("  Display: mDisplayId=0\n    init=1080x2400 420dpi cur={w}x{h} app={w}x{h}\n"), 0);
+        // Real phones list the mirroring display before their own.
+        let mirror = "  Display: mDisplayId=83\n    init=862x1920 1dpi cur=862x1920 app=862x1920\n";
+        let own = format!(
+            "  Display: mDisplayId=0 (organized)\n    init=1080x2400 420dpi cur={w}x{h} app={w}x{h}\n"
+        );
+        return (format!("{mirror}{own}"), 0);
     }
     if cmd == "false" {
         return (String::new(), 1);
