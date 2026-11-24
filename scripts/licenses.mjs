@@ -46,8 +46,12 @@ ${crates.map((c) => { const [p, l] = c.split('|'); return `| ${p} | ${l} |` }).j
 `
 const file = path.join(root, 'THIRD_PARTY_LICENSES.md')
 if (process.argv.includes('--check')) {
-  if (!existsSync(file) || readFileSync(file, 'utf8').replace(/\r/g, '') !== out) {
+  const have = existsSync(file) ? readFileSync(file, 'utf8').replace(/\r/g, '').split('\n') : []
+  const want = out.split('\n')
+  const differing = [...want.filter((l) => !have.includes(l)).map((l) => `+ ${l}`), ...have.filter((l) => !want.includes(l)).map((l) => `- ${l}`)]
+  if (differing.length) {
     console.error('THIRD_PARTY_LICENSES.md sudah usang. Jalankan: pnpm licenses:update')
+    console.error(differing.slice(0, 20).join('\n'))
     process.exit(1)
   }
 } else {

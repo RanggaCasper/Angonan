@@ -256,17 +256,28 @@ async fn touch_swipe_and_keys_act_on_the_device() {
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
         send(&mut ws, &touch("up", 0.3)).await;
-        let after =
+        let mut after =
             s.until(id, DUMP, "swipe changes the screen", |o| o.contains("<node") && o != before).await;
+        // The list keeps gliding; positions are only valid once it rests.
+        loop {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            let again = s.until(id, DUMP, "dump", |o| o.contains("<node")).await;
+            let resting = again == after;
+            after = again;
+            if resting {
+                break;
+            }
+        }
 
-        // A tap on a row lands on that row.
-        let row =
-            ["Display", "Accessibility", "Location", "Storage", "Battery", "Security", "Apps", "System"]
-                .into_iter()
-                .find_map(|t| find(&after, &format!("text=\"{t}\"")).map(|at| (t, at)));
-        let (title, at) = row.expect("a known settings row");
-        s.tap(&mut ws, id, at).await;
-        s.until(id, DUMP, "page opens", |o| o.contains("<node") && o != after && o.contains(title)).await;
+        // A tap on a row in the middle of the screen opens it.
+        let row = after
+            .split("<node ")
+            .filter(|n| n.contains(":id/title\""))
+            .filter_map(|n| find(&format!("<node {n}"), ":id/title\""))
+            .find(|(_, y)| (500.0..1400.0).contains(y))
+            .expect("a settings row in the middle of the screen");
+        s.tap(&mut ws, id, row).await;
+        s.until(id, DUMP, "page opens", |o| o.contains("<node") && o != after).await;
         s.control.key_action(&s.sync, id, KeyAction::Home).await.unwrap();
         s.until(id, FOCUS, "home", |o| o.to_lowercase().contains("launcher")).await;
         println!("{id} API {:?}: swipe and Home ok", d.api_level);

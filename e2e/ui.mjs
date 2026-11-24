@@ -2,32 +2,22 @@
 // Needs: pnpm bootstrap, `cargo build --release -p angonan-testkit --bin fake-adb`,
 //        and a build of the app (debug or release): node e2e/ui.mjs [path/to/angonan.exe]
 // Real devices are never touched: the app is pointed at the fake adb server.
-import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync } from 'node:fs'
 import path from 'node:path'
+import { launch } from './launch.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const exe = process.argv[2] ?? path.join(root, 'src-tauri/target/debug/angonan.exe')
 const out = path.join(import.meta.dirname, 'out')
 mkdirSync(out, { recursive: true })
-const ADB = 5611
-const CDP = 9344
 const COUNT = 60
 
-const fake = spawn(path.join(root, 'src-tauri/target/release/fake-adb.exe'), [String(ADB), String(COUNT)])
-const data = mkdtempSync(path.join(tmpdir(), 'angonan ui. '))
-const app = spawn(exe, [], {
-  env: {
-    ...process.env,
-    ANGONAN_ADB_PORT: String(ADB),
-    ANGONAN_DATA_DIR: data,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${CDP} --remote-allow-origins=*`,
-    WEBVIEW2_USER_DATA_FOLDER: path.join(data, 'wv'),
-  },
+const session = await launch({ exe, devices: COUNT, adbPort: 5611, cdpPort: 9344 }).catch((e) => {
+  console.error(e.message)
+  process.exit(1)
 })
+const { browser, context: ctx, page, fake } = session
 
 const answers = []
 const waiting = []
@@ -55,19 +45,7 @@ async function step(name, fn) {
   }
 }
 
-let browser
 try {
-  for (let i = 0; i < 60 && !browser; i++) {
-    browser = await chromium.connectOverCDP(`http://127.0.0.1:${CDP}`).catch(() => null)
-    if (!browser) await new Promise((r) => setTimeout(r, 500))
-  }
-  assert(browser, 'app did not open its debugging port')
-  const ctx = browser.contexts()[0]
-  let page
-  for (let i = 0; i < 60 && !page; i++) {
-    page = ctx.pages().find((p) => p.url().includes('tauri.localhost'))
-    if (!page) await new Promise((r) => setTimeout(r, 250))
-  }
   const errors = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)))
   page.on('pageerror', (e) => errors.push(String(e)))
@@ -261,9 +239,8 @@ try {
   problems.push('setup')
   console.log(e)
 } finally {
-  await browser?.close().catch(() => {})
-  app.kill()
-  fake.kill()
+  await browser.close().catch(() => {})
+  session.stop()
 }
 console.log(`${passed} passed, ${problems.length} failed`)
 process.exit(problems.length ? 1 : 0)

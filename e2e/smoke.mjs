@@ -1,29 +1,17 @@
 // Starts a build (any module combination) with fake phones and checks that it works
 // and shows exactly the parts of the enabled modules. node e2e/smoke.mjs [angonan.exe]
-import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { readModules, root } from '../scripts/modules.mjs'
+import { launch } from './launch.mjs'
 
 const modules = readModules()
 const exe = process.argv[2] ?? path.join(root, 'src-tauri/target/debug/angonan.exe')
-const data = mkdtempSync(path.join(tmpdir(), 'angonan smoke. '))
-const fake = spawn(path.join(root, 'src-tauri/target/release/fake-adb.exe'), ['5633', '12'])
-const app = spawn(exe, [], {
-  env: { ...process.env, ANGONAN_ADB_PORT: '5633', ANGONAN_DATA_DIR: data, WEBVIEW2_USER_DATA_FOLDER: path.join(data, 'wv'), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9366 --remote-allow-origins=*' },
-})
 let code = 1
-let browser
+let session
 try {
-  for (let i = 0; i < 80 && !browser; i++) {
-    browser = await chromium.connectOverCDP('http://127.0.0.1:9366').catch(() => null)
-    if (!browser) await new Promise((r) => setTimeout(r, 500))
-  }
-  assert(browser, 'app did not start')
-  const page = browser.contexts()[0].pages()[0]
+  session = await launch({ exe, devices: 12, adbPort: 5633, cdpPort: 9366 })
+  const { browser, page } = session
   page.setDefaultTimeout(15000)
   const errors = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
@@ -57,8 +45,7 @@ try {
 } catch (e) {
   console.error(`FAIL ${JSON.stringify(modules)}\n`, e)
 } finally {
-  await browser?.close().catch(() => {})
-  app.kill()
-  fake.kill()
+  await session?.browser.close().catch(() => {})
+  session?.stop()
 }
 process.exit(code)
