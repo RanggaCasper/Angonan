@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DeviceTile, dismissToast, showToast, UiBadge, UiButton, UiDialog, UiField, UiStatus, UiToasts, useToasts } from '../index'
+import { BrandLogo, DeviceTile, dismissToast, showToast, UiBadge, UiButton, UiDialog, UiField, UiStatus, UiToasts, useToasts } from '../index'
 
 describe('tokens', () => {
   it('contain the brand colours', () => {
@@ -31,6 +31,12 @@ describe('DeviceTile', () => {
     await w.get('input').trigger('click')
     expect(w.emitted('toggle')).toHaveLength(1)
     expect(w.emitted('open')).toBeUndefined()
+  })
+})
+
+describe('brand', () => {
+  it('the logo has a name for screen readers', () => {
+    expect(mount(BrandLogo).get('[role=img]').attributes('aria-label')).toBe('Angonan')
   })
 })
 

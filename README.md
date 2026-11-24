@@ -1,3 +1,5 @@
+<img src="docs/brand/angonan-logo.png" alt="Angonan" width="320">
+
 # Angonan
 
 Mirroring dan kontrol massal banyak HP Android dari satu PC Windows. Tanpa root.
