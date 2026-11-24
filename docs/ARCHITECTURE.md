@@ -96,7 +96,7 @@ lewat trait di `core::ports`; implementasinya disuntikkan oleh `app`.
 | Port | Dipenuhi oleh | Dipakai oleh |
 |---|---|---|
 | `DeviceDirectory`: daftar dan status perangkat | adb | stream, control, batch, automation, api |
-| `AdbPort`: shell, exec, push, layanan mentah | adb | stream, control, batch |
+| `AdbPort`: shell, exec, push/pull file, layanan mentah | adb | stream, control, batch |
 | `Database`: koneksi dan registrasi migrasi | storage | groups, templates, automation |
 | `MirrorServerPort`: menyalakan scrcpy-server | stream | stream, control |
 | `RealtimeHandler`: melayani satu peran WebSocket | stream, control | realtime |

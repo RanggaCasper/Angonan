@@ -7,9 +7,12 @@ Mirroring dan kontrol massal banyak HP Android dari satu PC Windows. Tanpa root.
 - Mode sinkron: satu HP master, banyak target.
 - Ketik serentak termasuk emoji, dengan template.
 - Grup, label, dan alias.
+- Tugas massal: APK, aplikasi, file, dan perintah shell.
+- Otomasi: rekam/putar makro, skrip JavaScript, penjadwal.
+- Sambungan nirkabel: `adb tcpip`, pairing Android 11+, dan pencarian di LAN.
 
 Arsitektur: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Status dan performa:
-[docs/reports/fase-1.md](docs/reports/fase-1.md).
+[Fase 1](docs/reports/fase-1.md), [Fase 2](docs/reports/fase-2.md).
 
 ## Membangun
 
@@ -42,8 +45,8 @@ Variabel lingkungan: `ANGONAN_ADB_PORT`, `ANGONAN_DATA_DIR` (menjalankan salinan
 
 ## Menyalakan dan mematikan modul
 
-Ubah [angonan.modules.json](angonan.modules.json), lalu bangun ulang. `sync` butuh
-`control`, dan `control` butuh `mirror`; kombinasi lain ditolak dengan pesan jelas.
+Ubah [angonan.modules.json](angonan.modules.json), lalu bangun ulang. `sync` dan
+`automation` butuh `control`, dan `control` butuh `mirror`; kombinasi lain ditolak dengan pesan jelas.
 
 ## Menambah modul
 

@@ -158,6 +158,8 @@ name = "angonan-e2e"
 version = "0.1.0"
 dependencies = [
  "angonan-adb",
+ "angonan-automation",
+ "angonan-batch",
  "angonan-control",
  "angonan-core",
  "angonan-groups",

@@ -8,7 +8,9 @@
 //! Needs `node scripts/fetch-third-party.mjs` first.
 
 use angonan_adb::{AdbConfig, AdbService};
-use angonan_control::{ControlHub, InputHandler, SyncManager, SyncTargetStatus, TextStatus};
+use angonan_automation::{AutomationService, Ports, RunSpec, RunStatus, Source};
+use angonan_batch::{BatchService, JobSpec, JobState, TaskStatus};
+use angonan_control::{ControlHub, InputDriver, InputHandler, SyncManager, SyncTargetStatus, TextStatus};
 use angonan_core::ports::{AdbPort, DeviceDirectory, RealtimeHandler};
 use angonan_core::{Device, DeviceId, DeviceState, EventBus, KeyAction, SettingsStore, Transport};
 use angonan_realtime::{RealtimeEndpoint, RealtimeServer};
@@ -28,6 +30,8 @@ type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<t
 struct Stack {
     adb: Arc<AdbService>,
     port: Arc<dyn AdbPort>,
+    batch: Arc<BatchService>,
+    automation: Arc<AutomationService>,
     control: Arc<ControlHub>,
     sync: Arc<SyncManager>,
     stream: Arc<StreamHub>,
@@ -55,14 +59,32 @@ async fn stack() -> Stack {
     let endpoint = rt.endpoint();
     tokio::spawn(rt.run());
     tokio::spawn(adb.clone().run());
-    tokio::spawn(server.watch_devices(bus));
+    tokio::spawn(server.watch_devices(bus.clone()));
     tokio::spawn(stream.clone().run());
     tokio::spawn(control.clone().run());
     tokio::spawn(sync.clone().run());
-    let s = Stack { port: adb.port(), adb, control, sync, stream, endpoint, _shots: shots };
+    let batch = BatchService::new(adb.port(), adb.clone(), bus.clone());
+    let automation = AutomationService::new(
+        Arc::new(SqliteDatabase::in_memory().unwrap()),
+        Ports {
+            bus: bus.clone(),
+            input: Arc::new(InputDriver(control.clone())),
+            adb: adb.port(),
+            directory: adb.clone(),
+            groups: None,
+        },
+    )
+    .unwrap();
+    tokio::spawn(automation.clone().run());
+    let s =
+        Stack { batch, automation, port: adb.port(), adb, control, sync, stream, endpoint, _shots: shots };
     for _ in 0..600 {
         let d = s.online();
         if !d.is_empty() && d.iter().all(|d| d.battery.is_some()) {
+            for e in d.iter().filter(|d| d.transport == Transport::Emulator) {
+                // Crashes of unrelated system apps would cover what is being tested.
+                let _ = s.port.shell(&e.id, "settings put global hide_error_dialogs 1").await;
+            }
             return s;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -427,5 +449,130 @@ async fn screenshot_and_rotation() {
         s.control.key_action(&s.sync, &d.id, KeyAction::Home).await.unwrap();
         outcome.expect("rotation");
         println!("{}: screenshot {} bytes, rotation ok", d.id, png.len());
+    }
+}
+
+impl Stack {
+    async fn job(&self, spec: JobSpec, ids: &[DeviceId]) -> angonan_batch::Job {
+        let job = self.batch.start(spec, ids.to_vec(), 8).unwrap();
+        for _ in 0..1200 {
+            let j = self.batch.list().into_iter().find(|j| j.id == job.id).unwrap();
+            if j.state != JobState::Running {
+                return j;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        panic!("job did not end");
+    }
+
+    async fn all_ok(&self, spec: JobSpec, ids: &[DeviceId]) {
+        let j = self.job(spec, ids).await;
+        assert!(j.tasks.iter().all(|t| t.status == TaskStatus::Ok), "{j:?}");
+    }
+
+    async fn run(&self, spec: RunSpec) -> angonan_automation::Run {
+        let run = self.automation.start(spec).unwrap();
+        for _ in 0..1200 {
+            let r = self.automation.runs().into_iter().find(|r| r.id == run.id).unwrap();
+            if r.status != RunStatus::Running {
+                return r;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        panic!("run did not end");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore]
+async fn batch_jobs_work_on_android() {
+    let s = stack().await;
+    let ids: Vec<_> = s.online().into_iter().map(|d| d.id).collect();
+    let package = || "id.angonan.testapp".to_owned();
+    let apk = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../crates/testkit/fixtures/testapp.apk");
+    let apk = apk.to_string_lossy().into_owned();
+    s.all_ok(JobSpec::InstallApk { path: apk, grant: true }, &ids).await;
+    s.all_ok(JobSpec::Launch { package: package() }, &ids).await;
+    for id in &ids {
+        s.until(id, FOCUS, "app in front", |o| o.contains("id.angonan.testapp")).await;
+        let left = s.sh(id, "ls /data/local/tmp | grep -c 'angonan-.*apk'").await;
+        assert_eq!(left.trim(), "0", "{id}: APK left behind");
+    }
+    s.all_ok(JobSpec::ForceStop { package: package() }, &ids).await;
+    for id in &ids {
+        s.until(id, FOCUS, "app closed", |o| !o.contains("id.angonan.testapp")).await;
+    }
+    s.all_ok(JobSpec::Uninstall { package: package() }, &ids).await;
+    let j = s.job(JobSpec::Uninstall { package: package() }, &ids).await;
+    assert!(j.tasks.iter().all(|t| t.status == TaskStatus::Failed), "already gone: {j:?}");
+    let j = s.job(JobSpec::Launch { package: package() }, &ids).await;
+    assert!(j.tasks.iter().all(|t| t.status == TaskStatus::Failed), "{j:?}");
+
+    let dir = tempfile::tempdir().unwrap();
+    let data: Vec<u8> = (0..3_000_000u32).map(|i| (i * 7) as u8).collect();
+    let local = dir.path().join("uji file.bin");
+    std::fs::write(&local, &data).unwrap();
+    let local = local.to_string_lossy().into_owned();
+    s.all_ok(JobSpec::Push { local, remote_dir: "/data/local/tmp".into() }, &ids).await;
+    let back = dir.path().join("kembali");
+    std::fs::create_dir(&back).unwrap();
+    let local_dir = back.to_string_lossy().into_owned();
+    s.all_ok(JobSpec::Pull { remote: "/data/local/tmp/uji file.bin".into(), local_dir }, &ids).await;
+    for id in &ids {
+        assert!(std::fs::read(back.join(id.as_str()).join("uji file.bin")).unwrap() == data);
+        s.sh(id, "rm '/data/local/tmp/uji file.bin'").await;
+    }
+    let j = s.job(JobSpec::Shell { command: "getprop ro.build.version.sdk; exit 3".into() }, &ids).await;
+    assert!(j.tasks.iter().all(|t| t.status == TaskStatus::Failed && !t.output.trim().is_empty()));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore]
+async fn scripts_and_macros_work_on_android() {
+    let s = stack().await;
+    let ids: Vec<_> = s.online().into_iter().map(|d| d.id).collect();
+    let code = r#"
+        launch('com.android.settings');
+        wait(2500);
+        swipe(0.5, 0.8, 0.5, 0.3, 300);
+        wait(800);
+        const focus = shell('dumpsys window | grep mCurrentFocus').output;
+        if (!/ettings/.test(focus)) throw new Error('not in front: ' + focus);
+        log(screenshot());
+        key('home');
+    "#;
+    let spec = |source| RunSpec { source, targets: ids.clone(), loops: 1, speed: 1.0 };
+    let run = s.run(spec(Source::Code { code: code.into() })).await;
+    assert_eq!(run.status, RunStatus::Ok, "{run:?}");
+    for id in &ids {
+        s.until(id, FOCUS, "home", |o| o.to_lowercase().contains("launcher")).await;
+        let shot = s.automation.run_log(run.id, id).remove(0);
+        assert!(std::fs::read(shot).unwrap().starts_with(b"\x89PNG"));
+    }
+
+    // Record on the first device, replay on all.
+    let first = &ids[0];
+    s.automation.record_start(first.clone()).await.unwrap();
+    let mut ws = s.dial("input").await;
+    for (phase, y) in [("down", 0.9), ("move", 0.5), ("move", 0.2), ("up", 0.2)] {
+        let m = format!(
+            r#"{{"t":"touch","id":"{first}","phase":"{phase}","pointer":0,"p":{{"x":0.5,"y":{y}}}}}"#
+        );
+        send(&mut ws, &m).await;
+        tokio::time::sleep(Duration::from_millis(80)).await;
+    }
+    s.control.key_action(&s.sync, first, KeyAction::Home).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    s.automation.record_stop(Some("uji".into())).unwrap();
+    let m = s.automation.macros().unwrap().remove(0);
+    assert_eq!(m.steps, 5);
+    for id in &ids {
+        s.sh(id, "am start -a android.settings.SETTINGS").await;
+        s.until(id, FOCUS, "settings", |o| o.contains("ettings")).await;
+    }
+    let run = s.run(spec(Source::Macro { id: m.id })).await;
+    assert_eq!(run.status, RunStatus::Ok, "{run:?}");
+    for id in &ids {
+        s.until(id, FOCUS, "home after macro", |o| o.to_lowercase().contains("launcher")).await;
     }
 }
