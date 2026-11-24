@@ -50,7 +50,9 @@ impl RealtimeHandler for InputHandler {
                     }
                 }
             }
-            self.sync.dispatch(&id, &event);
+            if let Some(event) = event {
+                self.sync.dispatch(&id, &event);
+            }
         }
         for id in held.keys() {
             self.sync.release_input(id);

@@ -33,6 +33,8 @@ pub enum KeyAction {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(tag = "t", rename_all = "camelCase")]
 pub enum InputClientMsg {
+    /// Prepares the session and keeps it open while this connection lives.
+    Open { id: DeviceId },
     Touch { id: DeviceId, phase: TouchPhase, pointer: u32, p: Point01 },
     Scroll { id: DeviceId, p: Point01, dx: f32, dy: f32 },
     /// Android keycode and meta state.
@@ -41,12 +43,14 @@ pub enum InputClientMsg {
 }
 
 impl InputClientMsg {
-    pub(crate) fn split(self) -> (DeviceId, InputEvent) {
+    /// No event means the message only opens the session.
+    pub(crate) fn split(self) -> (DeviceId, Option<InputEvent>) {
         match self {
-            Self::Touch { id, phase, pointer, p } => (id, InputEvent::Touch { phase, pointer, p }),
-            Self::Scroll { id, p, dx, dy } => (id, InputEvent::Scroll { p, dx, dy }),
-            Self::Key { id, phase, keycode, meta } => (id, InputEvent::Key { phase, keycode, meta }),
-            Self::Text { id, text } => (id, InputEvent::Text(text)),
+            Self::Open { id } => (id, None),
+            Self::Touch { id, phase, pointer, p } => (id, Some(InputEvent::Touch { phase, pointer, p })),
+            Self::Scroll { id, p, dx, dy } => (id, Some(InputEvent::Scroll { p, dx, dy })),
+            Self::Key { id, phase, keycode, meta } => (id, Some(InputEvent::Key { phase, keycode, meta })),
+            Self::Text { id, text } => (id, Some(InputEvent::Text(text))),
         }
     }
 }
