@@ -1,0 +1,15 @@
+{
+  "state": { "starting": "Connecting screen…", "error": "Screen failed, trying again" },
+  "keyboard": "Typing to the phone",
+  "toolbar": "Phone buttons",
+  "key": { "back": "Back", "home": "Home", "recent": "Recent apps", "volUp": "Volume up", "volDown": "Volume down", "power": "Power" },
+  "rotate": "Rotate screen",
+  "screenshot": "Take screenshot",
+  "screenshotSaved": "Screenshot saved to {path}",
+  "stats": "Statistics",
+  "stat": { "size": "Size", "dropped": "Dropped" },
+  "notOnline": "Phone is not online",
+  "controlFailed": "Control lost, reconnects on touch",
+  "waiting": "Waiting for the phone to come back…",
+  "gone": "This phone has been unplugged."
+}

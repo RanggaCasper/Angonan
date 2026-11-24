@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "allowJs": true,
+    "paths": {
+      "#layers/*": ["./layers/*"],
+      "#app": ["./node_modules/nuxt/dist/app/index.d.ts"]
+    }
+  },
+  "include": ["app/src", "layers", "types", "vitest.config.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,126 @@
+import { createRevisioned, onTauri, reportError } from '#layers/core'
+import { defineStore } from 'pinia'
+import { computed, effectScope, ref, shallowRef } from 'vue'
+import { commands, events, type AdbStatus, type Device, type DevicesChanged, type DeviceSnapshot } from '../generated/devices'
+import { filters, nameSource } from '../src/registry'
+
+export const useDevicesStore = defineStore('devices', () => {
+  const byId = shallowRef<ReadonlyMap<string, Device>>(new Map())
+  const selection = ref<string[]>([])
+  const search = ref('')
+  const adb = shallowRef<AdbStatus | null>(null)
+  const ready = ref(false)
+  let anchor: string | null = null
+  let started = false
+
+  function nameOf(id: string): string {
+    return nameSource.value(id) ?? byId.value.get(id)?.model ?? id
+  }
+
+  const all = computed(() =>
+    [...byId.value.values()].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), undefined, { numeric: true }) || a.id.localeCompare(b.id)),
+  )
+  const visible = computed(() => {
+    const q = search.value.trim().toLowerCase()
+    return all.value.filter(
+      (d) =>
+        [...filters.values()].every((f) => f(d)) &&
+        (!q || [nameOf(d.id), d.id, d.model ?? '', d.manufacturer ?? ''].some((s) => s.toLowerCase().includes(q))),
+    )
+  })
+  const onlineCount = computed(() => all.value.filter((d) => d.state === 'online').length)
+  const selected = computed(() => new Set(selection.value))
+  /** Selected devices that can receive actions, in selection order. */
+  const selectedOnline = computed(() => selection.value.filter((id) => byId.value.get(id)?.state === 'online'))
+
+  function keepSelection(): void {
+    const next = selection.value.filter((id) => byId.value.has(id))
+    if (next.length !== selection.value.length) selection.value = next
+  }
+
+  const revisioned = createRevisioned<DeviceSnapshot, DevicesChanged>({
+    load: () => commands.list(),
+    reset: (s) => {
+      byId.value = new Map(s.devices.map((d) => [d.id, d]))
+      ready.value = true
+      keepSelection()
+    },
+    apply: (c) => {
+      const next = new Map(byId.value)
+      for (const id of c.removed) next.delete(id)
+      for (const d of c.upserted) next.set(d.id, d)
+      byId.value = next
+      if (c.removed.length) keepSelection()
+    },
+    onError: reportError,
+  })
+
+  /** Subscribes to the backend. Further calls do nothing. */
+  async function start(): Promise<void> {
+    if (started) return
+    started = true
+    try {
+      await effectScope(true).run(async () => {
+        await Promise.all([
+          onTauri(events.deviceListChanged, revisioned.push),
+          onTauri(events.adbStatusChanged, (s) => {
+            adb.value = s
+          }),
+        ])
+      })
+      adb.value = await commands.adbStatus()
+      await revisioned.reload()
+    } catch (e) {
+      started = false
+      reportError(e)
+    }
+  }
+
+  function toggle(id: string, options: { range?: boolean } = {}): void {
+    if (options.range && anchor && anchor !== id) {
+      const ids = visible.value.map((d) => d.id)
+      const [from, to] = [ids.indexOf(anchor), ids.indexOf(id)]
+      if (from >= 0 && to >= 0) {
+        const range = ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+        selection.value = [...new Set([...selection.value, ...range])]
+        return
+      }
+    }
+    anchor = id
+    selection.value = selected.value.has(id) ? selection.value.filter((s) => s !== id) : [...selection.value, id]
+  }
+
+  function select(ids: string[]): void {
+    selection.value = [...new Set(ids)].filter((id) => byId.value.has(id))
+  }
+
+  function selectVisible(): void {
+    select(visible.value.filter((d) => d.state === 'online').map((d) => d.id))
+  }
+
+  function clearSelection(): void {
+    selection.value = []
+    anchor = null
+  }
+
+  async function refresh(id: string): Promise<void> {
+    try {
+      await commands.refresh(id)
+    } catch (e) {
+      reportError(e)
+    }
+  }
+
+  async function restartAdb(): Promise<void> {
+    try {
+      adb.value = await commands.restartAdb()
+    } catch (e) {
+      reportError(e)
+    }
+  }
+
+  return {
+    adb, all, byId, onlineCount, ready, search, selected, selectedOnline, selection, visible,
+    clearSelection, nameOf, refresh, restartAdb, select, selectVisible, start, toggle,
+  }
+})

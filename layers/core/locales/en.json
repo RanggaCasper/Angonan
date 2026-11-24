@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "deviceNotFound": "Device {id} was not found.",
+    "deviceOffline": "Device {id} is offline.",
+    "unauthorized": "Device {id} has not allowed this computer. Accept the USB debugging dialog on the phone.",
+    "adbUnavailable": "ADB cannot be reached.",
+    "streamFailed": "The screen of {id} could not be shown.",
+    "controlFailed": "Control of {id} failed.",
+    "unsupported": "This needs Android API {minApi} or newer.",
+    "moduleDisabled": "Module {module} is not active.",
+    "validation": "Invalid value for {field} ({reason}).",
+    "storage": "Local data could not be saved.",
+    "internal": "Something went wrong inside the application."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "nav": "Devices",
+  "grid": "Device grid",
+  "search": "Search name, model or serial",
+  "select": "Select {name}",
+  "selectAll": "Select all",
+  "clear": "Clear ({n})",
+  "tileSize": "Tile size",
+  "online": "{n} / {total} online",
+  "close": "Close",
+  "unknown": "Unknown",
+  "state": { "online": "Online", "unauthorized": "Not authorized", "offline": "Offline", "unsupported": "Not supported" },
+  "transport": { "usb": "USB", "tcp": "Network", "emulator": "Emulator" },
+  "help": {
+    "unauthorized": "Unlock the phone and accept the USB debugging dialog.",
+    "offline": "Connection lost. Unplug the cable and plug it in again.",
+    "unsupported": "Needs Android 6.0 or newer."
+  },
+  "adb": { "running": "ADB running", "down": "ADB down", "restart": "Restart ADB" },
+  "details": {
+    "open": "Details of {name}",
+    "status": "Status",
+    "serial": "Serial",
+    "model": "Model",
+    "android": "Android",
+    "battery": "Battery",
+    "charging": "charging",
+    "transport": "Connection",
+    "refresh": "Reload data",
+    "gone": "This device has been unplugged."
+  },
+  "empty": {
+    "title": "No phone connected yet",
+    "step1": "Enable Developer options on the phone, then turn on USB debugging.",
+    "step2": "Connect the phone with a USB data cable.",
+    "step3": "Accept the \"Allow USB debugging\" dialog on the phone.",
+    "filteredTitle": "Nothing matches",
+    "filteredText": "Change the search or pick another group.",
+    "adbTitle": "ADB is not running",
+    "adbText": "Angonan keeps trying to connect. Check the ADB settings if this continues."
+  }
+}

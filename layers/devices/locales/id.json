@@ -1,0 +1,42 @@
+{
+  "nav": "Perangkat",
+  "grid": "Grid perangkat",
+  "search": "Cari nama, model, atau serial",
+  "select": "Pilih {name}",
+  "selectAll": "Pilih semua",
+  "clear": "Batal pilih ({n})",
+  "tileSize": "Ukuran ubin",
+  "online": "{n} / {total} online",
+  "close": "Tutup",
+  "unknown": "Tidak diketahui",
+  "state": { "online": "Online", "unauthorized": "Belum diizinkan", "offline": "Offline", "unsupported": "Tidak didukung" },
+  "transport": { "usb": "USB", "tcp": "Jaringan", "emulator": "Emulator" },
+  "help": {
+    "unauthorized": "Buka HP dan setujui dialog USB debugging.",
+    "offline": "Sambungan terputus. Cabut lalu pasang lagi kabelnya.",
+    "unsupported": "Membutuhkan Android 6.0 atau lebih baru."
+  },
+  "adb": { "running": "ADB aktif", "down": "ADB terputus", "restart": "Mulai ulang ADB" },
+  "details": {
+    "open": "Detail {name}",
+    "status": "Status",
+    "serial": "Serial",
+    "model": "Model",
+    "android": "Android",
+    "battery": "Baterai",
+    "charging": "mengisi daya",
+    "transport": "Koneksi",
+    "refresh": "Muat ulang data",
+    "gone": "Perangkat ini sudah terlepas."
+  },
+  "empty": {
+    "title": "Belum ada HP yang tersambung",
+    "step1": "Aktifkan Opsi pengembang di HP, lalu nyalakan USB debugging.",
+    "step2": "Sambungkan HP ke komputer dengan kabel USB data.",
+    "step3": "Setujui dialog \"Izinkan USB debugging\" yang muncul di HP.",
+    "filteredTitle": "Tidak ada yang cocok",
+    "filteredText": "Ubah pencarian atau pilih grup lain.",
+    "adbTitle": "ADB tidak berjalan",
+    "adbText": "Angonan akan terus mencoba menyambung. Periksa pengaturan ADB bila ini berlanjut."
+  }
+}

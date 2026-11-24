@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "deviceNotFound": "Perangkat {id} tidak ditemukan.",
+    "deviceOffline": "Perangkat {id} sedang offline.",
+    "unauthorized": "Perangkat {id} belum mengizinkan komputer ini. Setujui dialog USB debugging di HP.",
+    "adbUnavailable": "ADB tidak dapat dihubungi.",
+    "streamFailed": "Layar {id} gagal ditampilkan.",
+    "controlFailed": "Kontrol ke {id} gagal.",
+    "unsupported": "Fitur ini membutuhkan Android dengan API {minApi} atau lebih baru.",
+    "moduleDisabled": "Modul {module} tidak aktif.",
+    "validation": "Nilai {field} tidak sah ({reason}).",
+    "storage": "Data lokal gagal disimpan.",
+    "internal": "Terjadi kesalahan di dalam aplikasi."
+  }
+}

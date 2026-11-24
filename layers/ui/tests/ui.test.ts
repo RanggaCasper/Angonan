@@ -1,0 +1,71 @@
+import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DeviceTile, dismissToast, showToast, UiBadge, UiButton, UiDialog, UiField, UiStatus, UiToasts, useToasts } from '../index'
+
+describe('tokens', () => {
+  it('contain the brand colours', () => {
+    const css = readFileSync('layers/ui/assets/tokens.css', 'utf8').toLowerCase()
+    for (const c of ['#0b1512', '#13211c', '#16382f', '#e8f0ec', '#9db0a8', '#2fb896', '#b6f03c', '#ff8a52', '#ff6b5e']) {
+      expect(css).toContain(c)
+    }
+  })
+})
+
+describe('DeviceTile', () => {
+  const props = { name: 'Kasir', serial: 'R58', tone: 'lime' as const, status: 'Online', selected: false, selectLabel: 'Pilih', detailLabel: 'Detail' }
+  it('opens on click and selects on modified click', async () => {
+    const w = mount(DeviceTile, { props })
+    await w.get('.screen').trigger('click')
+    await w.get('.screen').trigger('click', { ctrlKey: true })
+    await w.get('.screen').trigger('click', { shiftKey: true })
+    expect(w.emitted('open')).toHaveLength(1)
+    expect(w.emitted('toggle')).toHaveLength(2)
+  })
+  it('shows status as text and marks selection', async () => {
+    const w = mount(DeviceTile, { props })
+    expect(w.text()).toContain('Online')
+    expect(w.classes()).not.toContain('selected')
+    await w.setProps({ selected: true })
+    expect(w.classes()).toContain('selected')
+    await w.get('input').trigger('click')
+    expect(w.emitted('toggle')).toHaveLength(1)
+    expect(w.emitted('open')).toBeUndefined()
+  })
+})
+
+describe('basics', () => {
+  it('render content', () => {
+    expect(mount(UiButton, { slots: { default: 'Ok' } }).text()).toBe('Ok')
+    expect(mount(UiBadge, { props: { tone: 'lime' }, slots: { default: 'M' } }).text()).toBe('M')
+    expect(mount(UiStatus, { props: { tone: 'danger', label: 'Offline' } }).text()).toBe('Offline')
+  })
+  it('a field connects label and control', () => {
+    const w = mount(UiField, { props: { label: 'Nama' }, slots: { default: '<template #default="{ id }"><input :id="id" /></template>' } })
+    expect(w.get('input').attributes('id')).toBe(w.get('label').attributes('for'))
+  })
+  it('a dialog closes by button', async () => {
+    const w = mount(UiDialog, { props: { title: 'T', closeLabel: 'Tutup' } })
+    await w.get('.x').trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+})
+
+describe('toasts', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+  it('do not repeat, are limited and expire', async () => {
+    const list = useToasts()
+    showToast('info', 'a')
+    showToast('info', 'a')
+    expect(list.value).toHaveLength(1)
+    for (const m of 'bcdefg') showToast('error', m)
+    expect(list.value).toHaveLength(4)
+    const w = mount(UiToasts, { props: { closeLabel: 'Tutup' } })
+    expect(w.findAll('[role=alert]')).toHaveLength(4)
+    dismissToast(list.value[0]!.id)
+    expect(list.value).toHaveLength(3)
+    vi.runAllTimers()
+    expect(list.value).toHaveLength(0)
+  })
+})

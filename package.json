@@ -16,7 +16,7 @@
     "lint": "eslint .",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "typecheck": "nuxt prepare app && vue-tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
+    "test": "node scripts/test.mjs",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --workspace",
     "test:emulator": "cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1",
     "new:module": "node scripts/new-module.mjs"
@@ -29,6 +29,7 @@
     "@tanstack/vue-virtual": "3.13.54",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/cli": "2.12.6",
+    "@types/node": "^24.19.2",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",
     "dependency-cruiser": "18.9.0",

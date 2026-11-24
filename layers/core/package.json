@@ -1,0 +1,1 @@
+{ "name": "@angonan/layer-core", "private": true, "type": "module", "main": "./index.ts" }
