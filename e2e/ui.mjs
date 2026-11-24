@@ -13,7 +13,7 @@ const out = path.join(import.meta.dirname, 'out')
 mkdirSync(out, { recursive: true })
 const COUNT = 60
 
-const session = await launch({ exe, devices: COUNT, adbPort: 5611, cdpPort: 9344 }).catch((e) => {
+const session = await launch({ exe, devices: COUNT, adbPort: 5611, cdpPort: 9366 }).catch((e) => {
   console.error(e.message)
   process.exit(1)
 })

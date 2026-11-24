@@ -5,7 +5,7 @@ import path from 'node:path'
 import { root } from './modules.mjs'
 
 const manifest = JSON.parse(readFileSync(path.join(root, 'third_party/manifest.json'), 'utf8'))
-const tree = execFileSync('cargo', ['tree', '--manifest-path', path.join(root, 'src-tauri/Cargo.toml'), '-p', 'angonan-app', '-e', 'normal', '--target', 'x86_64-pc-windows-msvc', '--prefix', 'none', '--format', '{p}|{l}'], { maxBuffer: 64 << 20 }).toString()
+const tree = execFileSync('cargo', ['tree', '--manifest-path', path.join(root, 'src-tauri/Cargo.toml'), '-p', 'angonan-app', '-e', 'normal', '--target', 'x86_64-pc-windows-msvc', '--prefix', 'none', '--color', 'never', '--format', '{p}|{l}'], { maxBuffer: 64 << 20 }).toString()
 const crates = [...new Set(tree.split('\n').map((l) => l.replace(/ \((\*|proc-macro|\/.*?|[A-Z]:.*?)\)/g, '').trim()).filter((l) => l && !l.startsWith('angonan')))].sort()
 
 const SHIPPED = ['vue', 'vue-router', 'nuxt', 'pinia', '@pinia/nuxt', 'vue-i18n', '@tanstack/vue-virtual', '@tanstack/virtual-core', '@tauri-apps/api', '@fontsource-variable/space-grotesk', '@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono']

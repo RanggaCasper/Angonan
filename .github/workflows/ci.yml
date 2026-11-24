@@ -74,6 +74,9 @@ jobs:
       - run: node scripts/tauri.mjs build
       - run: cargo build --release -p angonan-testkit --bin fake-adb
         working-directory: src-tauri
+      - name: Izinkan Playwright menghubungi WebView2
+        # Runner berjalan sebagai admin; WebView2 mengabaikan variabel lingkungan di proses admin.
+        run: reg add HKLM\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments /v angonan.exe /t REG_SZ /d "--remote-debugging-port=9366 --remote-allow-origins=*" /f
       - name: Test UI di WebView2 dengan HP tiruan
         run: node e2e/ui.mjs src-tauri/target/release/angonan.exe
       - uses: actions/upload-artifact@v4
@@ -99,6 +102,9 @@ jobs:
       - run: node scripts/fetch-third-party.mjs
       - run: cargo build --release -p angonan-testkit --bin fake-adb
         working-directory: src-tauri
+      - name: Izinkan Playwright menghubungi WebView2
+        # Runner berjalan sebagai admin; WebView2 mengabaikan variabel lingkungan di proses admin.
+        run: reg add HKLM\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments /v angonan.exe /t REG_SZ /d "--remote-debugging-port=9366 --remote-allow-origins=*" /f
       - run: node scripts/modules-matrix.mjs
 
   emulator:
@@ -130,4 +136,5 @@ jobs:
           arch: x86_64
           profile: pixel
           disable-animations: true
-          script: cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1 --nocapture
+          # Emulator lama kadang berhenti menjawab; dicoba sekali lagi setelah reboot.
+          script: T="cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1 --nocapture"; $T || (adb reboot; adb wait-for-device; sleep 60; $T)
