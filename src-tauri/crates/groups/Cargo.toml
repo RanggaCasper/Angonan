@@ -11,4 +11,6 @@ serde.workspace = true
 specta.workspace = true
 
 [dev-dependencies]
+angonan-storage.workspace = true
+tokio.workspace = true
 

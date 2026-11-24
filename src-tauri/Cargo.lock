@@ -25,7 +25,6 @@ version = "0.1.0"
 dependencies = [
  "angonan-core",
  "async-trait",
- "bytes",
  "serde",
  "serde_json",
  "specta",
@@ -48,12 +47,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "angonan-e2e"
+version = "0.1.0"
+dependencies = [
+ "angonan-adb",
+ "angonan-control",
+ "angonan-core",
+ "angonan-groups",
+ "angonan-realtime",
+ "angonan-storage",
+ "angonan-stream",
+ "angonan-templates",
+ "angonan-testkit",
+ "bytes",
+ "futures-util",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite",
+]
+
+[[package]]
 name = "angonan-groups"
 version = "0.1.0"
 dependencies = [
  "angonan-core",
+ "angonan-storage",
  "serde",
  "specta",
+ "tokio",
 ]
 
 [[package]]
@@ -67,6 +89,7 @@ dependencies = [
  "rand",
  "serde",
  "serde_json",
+ "specta",
  "tokio",
  "tokio-tungstenite",
  "tracing",

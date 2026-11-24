@@ -1,0 +1,23 @@
+[package]
+name = "angonan-e2e"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+angonan-core.workspace = true
+angonan-adb.workspace = true
+angonan-storage.workspace = true
+angonan-realtime.workspace = true
+angonan-stream.workspace = true
+angonan-control.workspace = true
+angonan-groups.workspace = true
+angonan-templates.workspace = true
+angonan-testkit.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["time"] }
+tokio-tungstenite.workspace = true
