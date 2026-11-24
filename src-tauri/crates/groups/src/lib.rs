@@ -1,7 +1,7 @@
 //! Groups, labels and aliases of devices. Keyed by serial, so they survive
 //! disconnects and do not require the device to be present.
 
-use angonan_core::ports::{Database, Migration, SqlValue};
+use angonan_core::ports::{Database, GroupDirectory, Migration, SqlValue};
 use angonan_core::{AppError, AppResult, DeviceId, EventBus};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -216,5 +216,11 @@ impl GroupsService {
         let rev = self.rev.fetch_add(1, Ordering::AcqRel).wrapping_add(1);
         self.bus.publish(GroupsChanged { rev });
         self.snapshot()
+    }
+}
+
+impl GroupDirectory for GroupsService {
+    fn members(&self, group: u32) -> AppResult<Option<Vec<DeviceId>>> {
+        Ok(self.snapshot()?.groups.into_iter().find(|g| g.id == group).map(|g| g.members))
     }
 }

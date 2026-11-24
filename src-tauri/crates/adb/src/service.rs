@@ -1,6 +1,7 @@
 use crate::client::AdbClient;
 use crate::props::{self, Props};
 use crate::wire::{self, Entry};
+use crate::wireless::{self, WirelessService};
 use angonan_core::ports::{AdbPort, DeviceDirectory};
 use angonan_core::{
     AdbStatus, AppError, AppResult, Device, DeviceId, DeviceSnapshot, DeviceState, DevicesChanged, EventBus,
@@ -86,6 +87,31 @@ impl AdbService {
         self.ensure_server().await?;
         self.reconnect.notify_one();
         Ok(self.status())
+    }
+
+    /// Switches a USB device to wireless and connects to it. Returns its address.
+    pub async fn wireless_enable(&self, id: &DeviceId) -> AppResult<String> {
+        let out = self.client.shell(id, "ip -f inet addr show").await?.text();
+        let ip = wireless::parse_wlan_ip(&out)
+            .ok_or_else(|| AppError::adb("the device has no Wi-Fi address"))?;
+        wireless::enable(self.client.port(), id, ip).await
+    }
+
+    pub async fn wireless_connect(&self, address: &str) -> AppResult<()> {
+        wireless::connect(self.client.port(), address).await
+    }
+
+    pub async fn wireless_disconnect(&self, id: &DeviceId) -> AppResult<()> {
+        wireless::disconnect(self.client.port(), id.as_str()).await
+    }
+
+    pub async fn wireless_pair(&self, address: &str, code: &str) -> AppResult<()> {
+        wireless::pair(self.client.port(), address, code).await
+    }
+
+    /// Devices announcing themselves on the LAN.
+    pub async fn wireless_services(&self) -> AppResult<Vec<WirelessService>> {
+        wireless::services(self.client.port()).await
     }
 
     pub async fn refresh(self: &Arc<Self>, id: &DeviceId) -> AppResult<Device> {

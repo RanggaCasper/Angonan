@@ -5,5 +5,7 @@ mod client;
 mod props;
 mod service;
 mod wire;
+mod wireless;
 
 pub use service::{AdbConfig, AdbService};
+pub use wireless::{WirelessKind, WirelessService};

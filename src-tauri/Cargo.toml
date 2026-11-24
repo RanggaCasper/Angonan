@@ -17,6 +17,8 @@ angonan-stream = { path = "crates/stream" }
 angonan-control = { path = "crates/control" }
 angonan-groups = { path = "crates/groups" }
 angonan-templates = { path = "crates/templates" }
+angonan-batch = { path = "crates/batch" }
+angonan-automation = { path = "crates/automation" }
 angonan-testkit = { path = "crates/testkit" }
 async-trait = "0.1"
 bytes = "1"

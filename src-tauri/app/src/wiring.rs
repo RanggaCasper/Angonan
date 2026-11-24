@@ -85,6 +85,7 @@ async fn setup(app: &mut App) -> AppResult<()> {
     }
     let handle = app.handle().clone();
     let bus = EventBus::new();
+    app.manage(bus.clone());
 
     let db: Arc<dyn Database> = Arc::new(SqliteDatabase::open(&paths.data.join("angonan.db"))?);
     let settings = Arc::new(SettingsStore::load(db.clone(), bus.clone())?);

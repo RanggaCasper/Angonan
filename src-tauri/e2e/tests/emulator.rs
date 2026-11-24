@@ -8,9 +8,9 @@
 //! Needs `node scripts/fetch-third-party.mjs` first.
 
 use angonan_adb::{AdbConfig, AdbService};
-use angonan_control::{ControlHub, InputHandler, KeyAction, SyncManager, SyncTargetStatus, TextStatus};
+use angonan_control::{ControlHub, InputHandler, SyncManager, SyncTargetStatus, TextStatus};
 use angonan_core::ports::{AdbPort, DeviceDirectory, RealtimeHandler};
-use angonan_core::{Device, DeviceId, DeviceState, EventBus, SettingsStore, Transport};
+use angonan_core::{Device, DeviceId, DeviceState, EventBus, KeyAction, SettingsStore, Transport};
 use angonan_realtime::{RealtimeEndpoint, RealtimeServer};
 use angonan_storage::SqliteDatabase;
 use angonan_stream::{ScrcpyServer, StreamHub, StreamLifecycle, VideoHandler};

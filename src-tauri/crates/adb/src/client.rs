@@ -1,16 +1,20 @@
 use crate::wire;
-use angonan_core::ports::{AdbPort, BoxedDuplex, ShellOutput};
+use angonan_core::ports::{AdbPort, BoxedDuplex, Progress, ShellOutput};
 use angonan_core::{AppError, AppResult, DeviceId};
 use async_trait::async_trait;
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tokio::time::timeout;
 
 const SHELL_TIMEOUT: Duration = Duration::from_secs(30);
 const PUSH_TIMEOUT: Duration = Duration::from_secs(120);
+/// A transfer is given up when nothing moves for this long.
+const STALL: Duration = Duration::from_secs(30);
 const SYNC_CHUNK: usize = 64 * 1024;
 
 /// Device services on one adb server.
@@ -77,34 +81,59 @@ impl AdbClient {
     }
 
     async fn push_inner(&self, id: &DeviceId, data: &[u8], remote: &str, mode: u32) -> AppResult<()> {
-        let mut sock = wire::open_device(self.port(), id, "sync:").await?;
-        let send = format!("{remote},{}", 0o100000 | mode);
-        let mut msg = b"SEND".to_vec();
-        msg.extend((send.len() as u32).to_le_bytes());
-        msg.extend(send.as_bytes());
-        sock.write_all(&msg).await.map_err(AppError::adb)?;
+        let mut sock = self.send_start(id, remote, mode).await?;
         for chunk in data.chunks(SYNC_CHUNK) {
-            let mut head = b"DATA".to_vec();
-            head.extend((chunk.len() as u32).to_le_bytes());
-            sock.write_all(&head).await.map_err(AppError::adb)?;
-            sock.write_all(chunk).await.map_err(AppError::adb)?;
+            send_chunk(&mut sock, chunk).await?;
         }
-        let mtime = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs() as u32);
-        let mut done = b"DONE".to_vec();
-        done.extend(mtime.to_le_bytes());
-        sock.write_all(&done).await.map_err(AppError::adb)?;
-        let mut head = [0u8; 8];
-        sock.read_exact(&mut head).await.map_err(AppError::adb)?;
-        if &head[..4] == b"OKAY" {
-            return Ok(());
-        }
-        let len = u32::from_le_bytes([head[4], head[5], head[6], head[7]]).min(4096) as usize;
-        let mut reason = vec![0; len];
-        let _ = sock.read_exact(&mut reason).await;
-        Err(AppError::internal(format!("push {remote}: {}", String::from_utf8_lossy(&reason))))
+        send_done(&mut sock, remote).await
     }
+
+    async fn send_start(&self, id: &DeviceId, remote: &str, mode: u32) -> AppResult<TcpStream> {
+        let mut sock = wire::open_device(self.port(), id, "sync:").await?;
+        sync_request(&mut sock, b"SEND", &format!("{remote},{}", 0o100000 | mode)).await?;
+        Ok(sock)
+    }
+}
+
+async fn sync_request(sock: &mut TcpStream, name: &[u8; 4], argument: &str) -> AppResult<()> {
+    let mut msg = name.to_vec();
+    msg.extend((argument.len() as u32).to_le_bytes());
+    msg.extend(argument.as_bytes());
+    sock.write_all(&msg).await.map_err(AppError::adb)
+}
+
+async fn send_chunk(sock: &mut TcpStream, chunk: &[u8]) -> AppResult<()> {
+    let mut head = b"DATA".to_vec();
+    head.extend((chunk.len() as u32).to_le_bytes());
+    sock.write_all(&head).await.map_err(AppError::adb)?;
+    sock.write_all(chunk).await.map_err(AppError::adb)
+}
+
+async fn send_done(sock: &mut TcpStream, remote: &str) -> AppResult<()> {
+    let mtime = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as u32);
+    let mut done = b"DONE".to_vec();
+    done.extend(mtime.to_le_bytes());
+    sock.write_all(&done).await.map_err(AppError::adb)?;
+    let (name, len) = sync_head(sock).await?;
+    if &name == b"OKAY" {
+        return Ok(());
+    }
+    Err(sync_failure(sock, remote, len).await)
+}
+
+async fn sync_head(sock: &mut TcpStream) -> AppResult<([u8; 4], usize)> {
+    let mut head = [0u8; 8];
+    sock.read_exact(&mut head).await.map_err(AppError::adb)?;
+    let len = u32::from_le_bytes([head[4], head[5], head[6], head[7]]) as usize;
+    Ok(([head[0], head[1], head[2], head[3]], len))
+}
+
+async fn sync_failure(sock: &mut TcpStream, remote: &str, len: usize) -> AppError {
+    let mut reason = vec![0; len.min(4096)];
+    let _ = sock.read_exact(&mut reason).await;
+    AppError::internal(format!("{remote}: {}", String::from_utf8_lossy(&reason)))
 }
 
 fn split_exit_code(raw: Vec<u8>) -> ShellOutput {
@@ -134,6 +163,83 @@ impl AdbPort for AdbClient {
             Ok(out)
         })
         .await
+    }
+
+    async fn shell_within(&self, id: &DeviceId, command: &str, limit: Duration) -> AppResult<ShellOutput> {
+        limited(limit, "shell", self.shell_inner(id, command)).await
+    }
+
+    async fn push_file(&self, id: &DeviceId, local: &Path, remote: &str, progress: Progress) -> AppResult<()> {
+        let file_error = |e: std::io::Error| AppError::internal(format!("{}: {e}", local.display()));
+        let mut file = tokio::fs::File::open(local).await.map_err(file_error)?;
+        let total = file.metadata().await.map_err(file_error)?.len();
+        let mut sock = limited(STALL, "push", self.send_start(id, remote, 0o644)).await?;
+        let mut buf = vec![0; SYNC_CHUNK];
+        let mut done = 0u64;
+        loop {
+            let n = file.read(&mut buf).await.map_err(file_error)?;
+            if n == 0 {
+                break;
+            }
+            limited(STALL, "push", send_chunk(&mut sock, &buf[..n])).await?;
+            done += n as u64;
+            progress(done, total);
+        }
+        // The device may still be writing to slow storage.
+        limited(PUSH_TIMEOUT, "push", send_done(&mut sock, remote)).await
+    }
+
+    async fn pull_file(&self, id: &DeviceId, remote: &str, local: &Path, progress: Progress) -> AppResult<()> {
+        let file_error = |e: std::io::Error| AppError::internal(format!("{}: {e}", local.display()));
+        let mut sock = limited(STALL, "pull", wire::open_device(self.port(), id, "sync:")).await?;
+        sync_request(&mut sock, b"STAT", remote).await?;
+        // mode, size, mtime
+        let mut stat = [0u8; 16];
+        limited(STALL, "pull", async { sock.read_exact(&mut stat).await.map_err(AppError::adb) }).await?;
+        let word = |at: usize| u32::from_le_bytes([stat[at], stat[at + 1], stat[at + 2], stat[at + 3]]);
+        let (mode, total) = (word(4), word(8) as u64);
+        if mode == 0 {
+            return Err(AppError::internal(format!("{remote}: not found")));
+        }
+        if mode & 0o170000 == 0o040000 {
+            return Err(AppError::validation("remote", "a file, not a folder"));
+        }
+        sync_request(&mut sock, b"RECV", remote).await?;
+        if let Some(dir) = local.parent() {
+            tokio::fs::create_dir_all(dir).await.map_err(file_error)?;
+        }
+        let mut name = local.as_os_str().to_owned();
+        name.push(".part");
+        let part = std::path::PathBuf::from(name);
+        let received = async {
+            let mut file = tokio::fs::File::create(&part).await.map_err(file_error)?;
+            let mut done = 0u64;
+            loop {
+                let (name, len) = limited(STALL, "pull", sync_head(&mut sock)).await?;
+                match &name {
+                    b"DATA" if len <= SYNC_CHUNK => {
+                        let mut chunk = vec![0; len];
+                        let read = async { sock.read_exact(&mut chunk).await.map_err(AppError::adb).map(drop) };
+                        limited(STALL, "pull", read).await?;
+                        file.write_all(&chunk).await.map_err(file_error)?;
+                        done += len as u64;
+                        progress(done, total.max(done));
+                    }
+                    b"DONE" => break,
+                    b"FAIL" => return Err(sync_failure(&mut sock, remote, len).await),
+                    _ => return Err(AppError::internal("pull: unexpected answer")),
+                }
+            }
+            file.flush().await.map_err(file_error)
+        }
+        .await;
+        match received {
+            Ok(()) => tokio::fs::rename(&part, local).await.map_err(file_error),
+            Err(e) => {
+                let _ = tokio::fs::remove_file(&part).await;
+                Err(e)
+            }
+        }
     }
 
     async fn push(&self, id: &DeviceId, data: &[u8], remote: &str, mode: u32) -> AppResult<()> {

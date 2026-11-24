@@ -1,9 +1,12 @@
 //! Traits through which modules reach capabilities owned by other modules.
 //! Implementations are injected by the `app` crate.
 
-use crate::{AppResult, Device, DeviceId, VideoProfile};
+use crate::{AppResult, Device, DeviceId, InputAction, VideoProfile};
 use async_trait::async_trait;
 use bytes::Bytes;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::mpsc;
 
@@ -30,12 +33,20 @@ impl ShellOutput {
     }
 }
 
+/// Called with bytes done and bytes in total.
+pub type Progress = Arc<dyn Fn(u64, u64) + Send + Sync>;
+
 #[async_trait]
 pub trait AdbPort: Send + Sync {
     async fn shell(&self, id: &DeviceId, command: &str) -> AppResult<ShellOutput>;
+    /// Like `shell`, for commands that take long.
+    async fn shell_within(&self, id: &DeviceId, command: &str, limit: Duration) -> AppResult<ShellOutput>;
     /// Binary-safe output without a PTY (`exec:`).
     async fn exec_out(&self, id: &DeviceId, command: &str) -> AppResult<Vec<u8>>;
     async fn push(&self, id: &DeviceId, data: &[u8], remote: &str, mode: u32) -> AppResult<()>;
+    async fn push_file(&self, id: &DeviceId, local: &Path, remote: &str, progress: Progress) -> AppResult<()>;
+    /// Writes to `local` only after everything arrived.
+    async fn pull_file(&self, id: &DeviceId, remote: &str, local: &Path, progress: Progress) -> AppResult<()>;
     /// Raw device service, e.g. `localabstract:name` or `shell:cmd`.
     async fn open(&self, id: &DeviceId, service: &str) -> AppResult<BoxedDuplex>;
 }
@@ -58,6 +69,23 @@ pub struct MirrorConnection {
 #[async_trait]
 pub trait MirrorServerPort: Send + Sync {
     async fn start(&self, id: &DeviceId, options: MirrorOptions) -> AppResult<MirrorConnection>;
+}
+
+/// Performs input on one device.
+#[async_trait]
+pub trait InputPort: Send + Sync {
+    /// Makes sure input can be given without delay.
+    async fn prepare(&self, id: &DeviceId) -> AppResult<()>;
+    async fn perform(&self, id: &DeviceId, action: &InputAction) -> AppResult<()>;
+    /// Lifts every finger.
+    fn release(&self, id: &DeviceId);
+    async fn screenshot(&self, id: &DeviceId) -> AppResult<PathBuf>;
+}
+
+/// Members of groups.
+pub trait GroupDirectory: Send + Sync {
+    /// `None` when the group does not exist.
+    fn members(&self, group: u32) -> AppResult<Option<Vec<DeviceId>>>;
 }
 
 #[derive(Debug, Clone, PartialEq)]

@@ -45,6 +45,8 @@ impl FakeDevice {
 
 #[derive(Debug, Default, Clone)]
 pub struct Recorded {
+    /// Files that can be pulled.
+    pub files: HashMap<String, Vec<u8>>,
     pub shell: Vec<String>,
     pub pushed: HashMap<String, Vec<u8>>,
     /// Bytes received on control sockets of control-only sessions.
@@ -100,12 +102,13 @@ impl FakeAdb {
         let (changed, rx) = watch::channel(0);
         let clip = Arc::new(clip);
         let accept_state = state.clone();
+        let notify = changed.clone();
         let task = tokio::spawn(async move {
             while let Ok((sock, _)) = listener.accept().await {
                 let _ = sock.set_nodelay(true);
-                let (state, rx, clip) = (accept_state.clone(), rx.clone(), clip.clone());
+                let (state, rx, notify, clip) = (accept_state.clone(), rx.clone(), notify.clone(), clip.clone());
                 tokio::spawn(async move {
-                    let _ = serve(sock, state, rx, clip).await;
+                    let _ = serve(sock, state, rx, notify, clip).await;
                 });
             }
         });
@@ -196,12 +199,40 @@ async fn serve(
     mut sock: TcpStream,
     state: Arc<Mutex<State>>,
     mut changed: watch::Receiver<u32>,
+    notify: watch::Sender<u32>,
     clip: Arc<Clip>,
 ) -> std::io::Result<()> {
     let req = read_request(&mut sock).await?;
     if req == "host:version" {
         sock.write_all(b"OKAY").await?;
         return send_block(&mut sock, "0029").await;
+    }
+    if let Some(address) = req.strip_prefix("host:connect:") {
+        sock.write_all(b"OKAY").await?;
+        let answer = if address.starts_with("10.") {
+            state.lock().unwrap().devices.insert(address.to_owned(), FakeDevice::new(address));
+            notify.send_modify(|v| *v += 1);
+            format!("connected to {address}")
+        } else {
+            format!("failed to connect to {address}")
+        };
+        return send_block(&mut sock, &answer).await;
+    }
+    if let Some(address) = req.strip_prefix("host:disconnect:") {
+        sock.write_all(b"OKAY").await?;
+        state.lock().unwrap().devices.remove(address);
+        notify.send_modify(|v| *v += 1);
+        return send_block(&mut sock, &format!("disconnected {address}")).await;
+    }
+    if let Some(rest) = req.strip_prefix("host:pair:") {
+        sock.write_all(b"OKAY").await?;
+        let ok = rest.starts_with("123456:");
+        let answer = if ok { "Successfully paired to x [guid=y]" } else { "Failed: Wrong password" };
+        return send_block(&mut sock, answer).await;
+    }
+    if req == "host:mdns:services" {
+        sock.write_all(b"OKAY").await?;
+        return send_block(&mut sock, "adb-F1-abc\t_adb-tls-pairing._tcp\t10.0.0.7:40001\n").await;
     }
     if req == "host:track-devices-l" {
         sock.write_all(b"OKAY").await?;
@@ -265,6 +296,24 @@ fn shell_reply(d: &FakeDevice, cmd: &str) -> (String, u8) {
             "  Display: mDisplayId=0 (organized)\n    init=1080x2400 420dpi cur={w}x{h} app={w}x{h}\n"
         );
         return (format!("{mirror}{own}"), 0);
+    }
+    if cmd.starts_with("ip -f inet") {
+        return ("30: wlan0: <UP>\n    inet 10.0.0.7/24 scope global wlan0\n".into(), 0);
+    }
+    if cmd.contains("pm install") {
+        let bad = cmd.contains("bad");
+        return (if bad { "Failure [INSTALL_FAILED_INVALID_APK]\n".into() } else { "Success\n".into() }, 0);
+    }
+    if cmd.starts_with("pm uninstall") {
+        let gone = cmd.contains("missing");
+        return (if gone { "Failure [DELETE_FAILED_INTERNAL_ERROR]\n".into() } else { "Success\n".into() }, 0);
+    }
+    if cmd.contains("resolve-activity") {
+        let found = !cmd.contains("missing");
+        return (if found { "priority=0\ncom.app/.Main\n".into() } else { "No activity found\n".into() }, 0);
+    }
+    if cmd.contains("slow") {
+        std::thread::sleep(Duration::from_millis(400));
     }
     if cmd == "false" {
         return (String::new(), 1);
@@ -351,6 +400,10 @@ async fn serve_device(
         }
         return Ok(());
     }
+    if service.starts_with("tcpip:") {
+        sock.write_all(b"OKAY").await?;
+        return sock.write_all(b"restarting in TCP mode port: 5555\n").await;
+    }
     if service == "sync:" {
         sock.write_all(b"OKAY").await?;
         return serve_sync(sock, state, serial).await;
@@ -375,6 +428,34 @@ async fn serve_sync(mut sock: TcpStream, state: Arc<Mutex<State>>, serial: Strin
                 let start = data.len();
                 data.resize(start + len, 0);
                 sock.read_exact(&mut data[start..]).await?;
+            }
+            b"STAT" => {
+                let mut b = vec![0; len];
+                sock.read_exact(&mut b).await?;
+                let file = String::from_utf8_lossy(&b).into_owned();
+                let size = state.lock().unwrap().recorded.get(&serial).and_then(|r| {
+                    r.files.get(&file).or(r.pushed.get(&file)).map(|f| f.len() as u32)
+                });
+                let mut reply = b"STAT".to_vec();
+                for v in [size.map_or(0, |_| 0o100644u32), size.unwrap_or(0), 0] {
+                    reply.extend(v.to_le_bytes());
+                }
+                sock.write_all(&reply).await?;
+            }
+            b"RECV" => {
+                let mut b = vec![0; len];
+                sock.read_exact(&mut b).await?;
+                let file = String::from_utf8_lossy(&b).into_owned();
+                let found = state.lock().unwrap().recorded.get(&serial).and_then(|r| {
+                    r.files.get(&file).or(r.pushed.get(&file)).cloned()
+                });
+                for chunk in found.unwrap_or_default().chunks(60_000) {
+                    let mut msg = b"DATA".to_vec();
+                    msg.extend((chunk.len() as u32).to_le_bytes());
+                    msg.extend(chunk);
+                    sock.write_all(&msg).await?;
+                }
+                sock.write_all(b"DONE\0\0\0\0").await?;
             }
             b"DONE" => {
                 record(&state, &serial, |r| {

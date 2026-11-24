@@ -1,12 +1,11 @@
-use crate::events::{ControlLifecycle, ControlState, InputEvent, KeyAction, TextResult};
+use crate::events::{ControlLifecycle, ControlState, TextResult, TextStatus};
 use crate::screenshot::{self, ScreenshotResult};
 use crate::session::Session;
 use crate::sync::SyncManager;
 use crate::{geometry, text};
-use angonan_core::ports::{AdbPort, DeviceDirectory, MirrorOptions, MirrorServerPort};
-use angonan_core::{
-    AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, Size, VideoGeometryChanged,
-};
+use angonan_core::ports::{AdbPort, DeviceDirectory, InputPort, MirrorOptions, MirrorServerPort};
+use async_trait::async_trait;
+use angonan_core::{AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, InputAction, KeyAction, Size, VideoGeometryChanged};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -217,18 +216,49 @@ impl ControlHub {
         action: KeyAction,
     ) -> AppResult<()> {
         self.ensure(id).await?;
-        sync.dispatch(id, &InputEvent::Action(action));
+        sync.dispatch(id, &InputAction::Nav { action });
         Ok(())
     }
 
     pub async fn rotate(self: &Arc<Self>, sync: &SyncManager, id: &DeviceId) -> AppResult<()> {
         let s = self.ensure(id).await?;
-        sync.dispatch(id, &InputEvent::Rotate);
+        sync.dispatch(id, &InputAction::Rotate);
         let this = self.clone();
         tokio::spawn(async move {
             tokio::time::sleep(Duration::from_millis(800)).await;
             this.refresh_size(&s).await;
         });
         Ok(())
+    }
+}
+
+/// Handle for modules that perform input without an operator.
+pub struct InputDriver(pub Arc<ControlHub>);
+
+#[async_trait]
+impl InputPort for InputDriver {
+    async fn prepare(&self, id: &DeviceId) -> AppResult<()> {
+        self.0.ensure(id).await.map(drop)
+    }
+
+    async fn perform(&self, id: &DeviceId, action: &InputAction) -> AppResult<()> {
+        if let InputAction::Paste { text } = action {
+            return match text::one(&self.0, id, text).await? {
+                TextStatus::Sent => Ok(()),
+                _ => Err(AppError::Unsupported { feature: "paste".into(), min_api: 24 }),
+            };
+        }
+        self.0.ensure(id).await?.input(action);
+        Ok(())
+    }
+
+    fn release(&self, id: &DeviceId) {
+        if let Some(s) = self.0.existing(id) {
+            s.release_all();
+        }
+    }
+
+    async fn screenshot(&self, id: &DeviceId) -> AppResult<PathBuf> {
+        ControlHub::screenshot(&self.0, id).await.map(|s| s.path.into())
     }
 }

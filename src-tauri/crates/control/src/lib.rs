@@ -11,10 +11,9 @@ mod sync;
 mod text;
 
 pub use events::{
-    ControlLifecycle, ControlState, InputClientMsg, KeyAction, KeyPhase, SyncState, SyncTarget,
-    SyncTargetStatus, TextResult, TextStatus, TouchPhase,
+    ControlLifecycle, ControlState, InputClientMsg, SyncState, SyncTarget, SyncTargetStatus, TextResult, TextStatus,
 };
 pub use handler::InputHandler;
-pub use hub::ControlHub;
+pub use hub::{ControlHub, InputDriver};
 pub use screenshot::ScreenshotResult;
 pub use sync::SyncManager;

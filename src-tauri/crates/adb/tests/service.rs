@@ -135,3 +135,43 @@ async fn recovers_when_the_server_comes_back() {
     }
     assert!(saw_running);
 }
+
+#[tokio::test]
+async fn transfers_files_with_progress_and_never_leaves_half_a_file() {
+    let fake = FakeAdb::start([FakeDevice::new("A")]).await;
+    let (svc, _) = started(&fake).await;
+    let dir = tempfile::tempdir().unwrap();
+    let (src, dst) = (dir.path().join("a b.bin"), dir.path().join("out/c.bin"));
+    let data: Vec<u8> = (0..300_000u32).map(|i| i as u8).collect();
+    std::fs::write(&src, &data).unwrap();
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let log = seen.clone();
+    let progress: angonan_core::ports::Progress = Arc::new(move |d, t| log.lock().unwrap().push((d, t)));
+    let id = DeviceId::new("A");
+    svc.port().push_file(&id, &src, "/sdcard/x.bin", progress.clone()).await.unwrap();
+    assert_eq!(seen.lock().unwrap().last(), Some(&(300_000, 300_000)));
+    svc.port().pull_file(&id, "/sdcard/x.bin", &dst, progress.clone()).await.unwrap();
+    assert_eq!(std::fs::read(&dst).unwrap(), data);
+
+    let missing = dir.path().join("none.bin");
+    assert!(svc.port().pull_file(&id, "/sdcard/none", &missing, progress.clone()).await.is_err());
+    assert!(!missing.exists() && !dir.path().join("none.bin.part").exists());
+    assert!(svc.port().push_file(&id, &missing, "/sdcard/y", progress).await.is_err());
+}
+
+#[tokio::test]
+async fn pairs_connects_and_switches_to_wireless() {
+    let fake = FakeAdb::start([FakeDevice::new("USB1")]).await;
+    let (svc, _) = started(&fake).await;
+    until("usb", || state(&svc, "USB1") == Some(DeviceState::Online)).await;
+    svc.wireless_pair("10.0.0.7:40001", "123456").await.unwrap();
+    assert!(svc.wireless_pair("10.0.0.7:40001", "999999").await.is_err());
+    assert!(svc.wireless_pair("10.0.0.7:40001", "12ab56").await.is_err());
+    assert_eq!(svc.wireless_services().await.unwrap()[0].address, "10.0.0.7:40001");
+    assert!(svc.wireless_connect("192.168.9.9").await.is_err());
+    let address = svc.wireless_enable(&DeviceId::new("USB1")).await.unwrap();
+    assert_eq!(address, "10.0.0.7:5555");
+    until("wireless", || state(&svc, "10.0.0.7:5555") == Some(DeviceState::Online)).await;
+    svc.wireless_disconnect(&DeviceId::new("10.0.0.7:5555")).await.unwrap();
+    until("gone", || state(&svc, "10.0.0.7:5555").is_none()).await;
+}

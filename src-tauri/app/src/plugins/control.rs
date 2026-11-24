@@ -1,7 +1,7 @@
 use angonan_control::{
-    ControlHub, ControlState, InputClientMsg, KeyAction, ScreenshotResult, SyncManager, TextResult,
+    ControlHub, ControlState, InputClientMsg, ScreenshotResult, SyncManager, TextResult,
 };
-use angonan_core::{AppResult, DeviceId};
+use angonan_core::{AppResult, DeviceId, EventBus, InputAction, InputObserved, KeyAction};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::Arc;
@@ -46,9 +46,11 @@ async fn screenshot(hub: State<'_, Arc<ControlHub>>, id: DeviceId) -> AppResult<
 async fn type_text(
     hub: State<'_, Arc<ControlHub>>,
     sync: State<'_, Arc<SyncManager>>,
+    bus: State<'_, EventBus>,
     id: DeviceId,
     text: String,
 ) -> AppResult<Vec<TextResult>> {
+    bus.publish(InputObserved { id: id.clone(), action: InputAction::Paste { text: text.clone() } });
     hub.inner().type_text(sync.audience(&id), text).await
 }
 

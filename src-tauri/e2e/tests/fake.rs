@@ -1,9 +1,9 @@
 //! Full backend against fake phones: adb, stream, control and realtime together.
 
 use angonan_adb::{AdbConfig, AdbService};
-use angonan_control::{ControlHub, InputHandler, KeyAction, SyncManager, SyncTargetStatus, TextStatus};
+use angonan_control::{ControlHub, InputHandler, SyncManager, SyncTargetStatus, TextStatus};
 use angonan_core::ports::{DeviceDirectory, RealtimeHandler};
-use angonan_core::{DeviceId, EventBus, SettingsStore};
+use angonan_core::{DeviceId, EventBus, KeyAction, SettingsStore};
 use angonan_realtime::{RealtimeEndpoint, RealtimeServer};
 use angonan_storage::SqliteDatabase;
 use angonan_stream::{ScrcpyServer, StreamHub, VideoHandler};

@@ -186,12 +186,22 @@ impl MirrorServerPort for ScrcpyServer {
 mod tests {
     use super::*;
     use angonan_core::VideoProfile;
-    use angonan_core::ports::ShellOutput;
+    use angonan_core::ports::{Progress, ShellOutput};
+    use std::path::Path;
 
     struct NoAdb;
     #[async_trait]
     impl AdbPort for NoAdb {
         async fn shell(&self, _: &DeviceId, _: &str) -> AppResult<ShellOutput> {
+            Err(AppError::internal("no"))
+        }
+        async fn shell_within(&self, _: &DeviceId, _: &str, _: Duration) -> AppResult<ShellOutput> {
+            Err(AppError::internal("no"))
+        }
+        async fn push_file(&self, _: &DeviceId, _: &Path, _: &str, _: Progress) -> AppResult<()> {
+            Err(AppError::internal("no"))
+        }
+        async fn pull_file(&self, _: &DeviceId, _: &str, _: &Path, _: Progress) -> AppResult<()> {
             Err(AppError::internal("no"))
         }
         async fn exec_out(&self, _: &DeviceId, _: &str) -> AppResult<Vec<u8>> {

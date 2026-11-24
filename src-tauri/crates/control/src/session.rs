@@ -1,7 +1,6 @@
-use crate::events::{InputEvent, KeyAction, KeyPhase, TouchPhase};
 use crate::protocol::{self, ControlMsg, DeviceMsg};
 use angonan_core::ports::BoxedDuplex;
-use angonan_core::{AppError, AppResult, DeviceId, Point01, Size};
+use angonan_core::{AppError, AppResult, DeviceId, InputAction, KeyAction, KeyPhase, Point01, Size, TouchPhase};
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -136,27 +135,29 @@ impl Session {
         std::mem::replace(&mut *s, size) != size
     }
 
-    pub fn input(&self, event: &InputEvent) {
+    pub fn input(&self, event: &InputAction) {
         let size = self.size();
         match event {
-            InputEvent::Touch { phase, pointer, p } => self.touch(*phase, *pointer, *p, size),
-            InputEvent::Scroll { p, dx, dy } => {
+            InputAction::Touch { phase, pointer, p } => self.touch(*phase, *pointer, *p, size),
+            InputAction::Scroll { p, dx, dy } => {
                 let (x, y) = p.to_pixels(size);
                 self.push(ControlMsg::Scroll { x, y, screen: size, dx: *dx, dy: *dy });
             }
-            InputEvent::Key { phase, keycode, meta } => self.push(ControlMsg::Key {
+            InputAction::Key { phase, keycode, meta } => self.push(ControlMsg::Key {
                 action: if *phase == KeyPhase::Down { protocol::ACTION_DOWN } else { protocol::ACTION_UP },
                 keycode: *keycode,
                 repeat: 0,
                 meta: *meta,
             }),
-            InputEvent::Text(text) => {
+            InputAction::Text { text } => {
                 for c in protocol::chunks(text, protocol::TEXT_MAX) {
                     self.push(ControlMsg::Text(c.to_owned()));
                 }
             }
-            InputEvent::Action(action) => self.action(*action),
-            InputEvent::Rotate => self.push(ControlMsg::Rotate),
+            InputAction::Nav { action } => self.action(*action),
+            InputAction::Rotate => self.push(ControlMsg::Rotate),
+            // Needs the Android version and an acknowledgement; see text.rs.
+            InputAction::Paste { .. } => {}
         }
     }
 
@@ -266,8 +267,8 @@ mod tests {
     use super::*;
     use tokio::io::AsyncReadExt;
 
-    fn touch(phase: TouchPhase, x: f32) -> InputEvent {
-        InputEvent::Touch { phase, pointer: 0, p: Point01 { x: x / 128.0, y: 0.5 } }
+    fn touch(phase: TouchPhase, x: f32) -> InputAction {
+        InputAction::Touch { phase, pointer: 0, p: Point01 { x: x / 128.0, y: 0.5 } }
     }
 
     fn session() -> (Arc<Session>, tokio::io::DuplexStream, oneshot::Receiver<Option<String>>) {
@@ -342,7 +343,7 @@ mod tests {
     async fn a_stuck_device_is_given_up_not_waited_for() {
         let (s, _d, end) = session();
         for _ in 0..HARD_LIMIT + 10 {
-            s.input(&InputEvent::Action(KeyAction::Home));
+            s.input(&InputAction::Nav { action: KeyAction::Home });
         }
         end.await.unwrap();
         assert!(s.is_closed());

@@ -1,7 +1,7 @@
-use crate::events::{InputEvent, TextResult, TextStatus};
+use crate::events::{TextResult, TextStatus};
 use crate::hub::ControlHub;
 use crate::protocol::CLIPBOARD_MAX;
-use angonan_core::{AppError, AppResult, DeviceId};
+use angonan_core::{AppError, AppResult, DeviceId, InputAction};
 use std::sync::Arc;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
@@ -53,14 +53,14 @@ pub async fn send(hub: &Arc<ControlHub>, targets: Vec<DeviceId>, text: String) -
     Ok(out.into_iter().flatten().collect())
 }
 
-async fn one(hub: &Arc<ControlHub>, id: &DeviceId, text: &str) -> AppResult<TextStatus> {
+pub async fn one(hub: &Arc<ControlHub>, id: &DeviceId, text: &str) -> AppResult<TextStatus> {
     let session = hub.ensure(id).await?;
     let _lease = session.lease();
     match plan(hub.device(id).and_then(|d| d.api_level), text) {
         Plan::Paste => session.set_clipboard(text, true).await.map(|()| TextStatus::Sent),
         Plan::ClipboardOnly => session.set_clipboard(text, false).await.map(|()| TextStatus::ManualPaste),
         Plan::Inject => {
-            session.input(&InputEvent::Text(text.to_owned()));
+            session.input(&InputAction::Text { text: text.to_owned() });
             Ok(TextStatus::Sent)
         }
     }

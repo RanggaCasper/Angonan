@@ -1,33 +1,6 @@
-use angonan_core::{AppError, DeviceId, Point01};
+use angonan_core::{AppError, DeviceId, InputAction, KeyPhase, Point01, TouchPhase};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum TouchPhase {
-    Down,
-    Move,
-    Up,
-    Cancel,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum KeyPhase {
-    Down,
-    Up,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum KeyAction {
-    Back,
-    Home,
-    Recent,
-    VolUp,
-    VolDown,
-    Power,
-}
 
 /// Messages of the `input` role on the realtime socket.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
@@ -64,26 +37,15 @@ pub enum InputClientMsg {
 
 impl InputClientMsg {
     /// No event means the message only opens the session.
-    pub(crate) fn split(self) -> (DeviceId, Option<InputEvent>) {
+    pub(crate) fn split(self) -> (DeviceId, Option<InputAction>) {
         match self {
             Self::Open { id } => (id, None),
-            Self::Touch { id, phase, pointer, p } => (id, Some(InputEvent::Touch { phase, pointer, p })),
-            Self::Scroll { id, p, dx, dy } => (id, Some(InputEvent::Scroll { p, dx, dy })),
-            Self::Key { id, phase, keycode, meta } => (id, Some(InputEvent::Key { phase, keycode, meta })),
-            Self::Text { id, text } => (id, Some(InputEvent::Text(text))),
+            Self::Touch { id, phase, pointer, p } => (id, Some(InputAction::Touch { phase, pointer, p })),
+            Self::Scroll { id, p, dx, dy } => (id, Some(InputAction::Scroll { p, dx, dy })),
+            Self::Key { id, phase, keycode, meta } => (id, Some(InputAction::Key { phase, keycode, meta })),
+            Self::Text { id, text } => (id, Some(InputAction::Text { text })),
         }
     }
-}
-
-/// Device-independent input; positions are resolved per device.
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) enum InputEvent {
-    Touch { phase: TouchPhase, pointer: u32, p: Point01 },
-    Scroll { p: Point01, dx: f32, dy: f32 },
-    Key { phase: KeyPhase, keycode: u32, meta: u32 },
-    Text(String),
-    Action(KeyAction),
-    Rotate,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]

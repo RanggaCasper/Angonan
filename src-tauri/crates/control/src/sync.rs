@@ -1,7 +1,7 @@
-use crate::events::{ControlState, InputEvent, SyncState, SyncTarget, SyncTargetStatus};
+use crate::events::{ControlState, SyncState, SyncTarget, SyncTargetStatus};
 use crate::hub::ControlHub;
 use crate::session::Lease;
-use angonan_core::{AppError, AppResult, DeviceId, DeviceState, DevicesChanged};
+use angonan_core::{AppError, AppResult, DeviceId, DeviceState, DevicesChanged, InputAction, InputObserved};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
@@ -102,7 +102,8 @@ impl SyncManager {
     }
 
     /// Sends input to a device and, if it is the master, to every target.
-    pub(crate) fn dispatch(&self, id: &DeviceId, event: &InputEvent) {
+    pub(crate) fn dispatch(&self, id: &DeviceId, event: &InputAction) {
+        self.hub.bus().publish(InputObserved { id: id.clone(), action: event.clone() });
         if let Some(s) = self.hub.existing(id) {
             s.input(event);
         }
