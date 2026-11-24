@@ -1,0 +1,1 @@
+{ "name": "@angonan/layer-batch", "private": true, "type": "module", "main": "./index.ts" }

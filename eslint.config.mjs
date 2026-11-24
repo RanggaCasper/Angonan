@@ -11,6 +11,8 @@ const LAYERS = readdirSync(new URL('./layers', import.meta.url))
 const to = (...types) => ({ to: { element: { types } } })
 const from = (type) => ({ element: { type } })
 
+const TAURI_ONLY = 'Panggil backend lewat generated/ atau #layers/core.'
+
 /** What each kind of module may import. Fixtures use the same rules. */
 export const moduleRules = {
   // Who may depend on whom.
@@ -35,7 +37,7 @@ export const moduleRules = {
       patterns: [
         { regex: '^#layers/(?!core/worker$)[^/]+/.+', message: 'Pakai API publik: import dari #layers/<nama>.' },
         { regex: `^(\\.\\./)+((layers|app|src-tauri)|(${LAYERS.join('|')})/(index|src|components|stores|composables|pages|plugins|workers|generated))(/|$|\\.)`, message: 'Import lintas modul harus lewat #layers/<nama>.' },
-        { group: ['@tauri-apps/*'], message: 'Panggil backend lewat generated/ atau #layers/core.' },
+        { group: ['@tauri-apps/*'], message: TAURI_ONLY },
       ],
     },
   ],
@@ -86,5 +88,12 @@ export default ts.config(
     plugins: { boundaries },
     settings: moduleSettings(),
     rules: moduleRules,
+  },
+  {
+    // The only place that may wrap Tauri APIs.
+    files: ['layers/core/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: moduleRules['no-restricted-imports'][1].patterns.filter((p) => p.message !== TAURI_ONLY) }],
+    },
   },
 )

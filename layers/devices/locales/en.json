@@ -9,14 +9,27 @@
   "online": "{n} / {total} online",
   "close": "Close",
   "unknown": "Unknown",
-  "state": { "online": "Online", "unauthorized": "Not authorized", "offline": "Offline", "unsupported": "Not supported" },
-  "transport": { "usb": "USB", "tcp": "Network", "emulator": "Emulator" },
+  "state": {
+    "online": "Online",
+    "unauthorized": "Not authorized",
+    "offline": "Offline",
+    "unsupported": "Not supported"
+  },
+  "transport": {
+    "usb": "USB",
+    "tcp": "Network",
+    "emulator": "Emulator"
+  },
   "help": {
     "unauthorized": "Unlock the phone and accept the USB debugging dialog.",
     "offline": "Connection lost. Unplug the cable and plug it in again.",
     "unsupported": "Needs Android 6.0 or newer."
   },
-  "adb": { "running": "ADB running", "down": "ADB down", "restart": "Restart ADB" },
+  "adb": {
+    "running": "ADB running",
+    "down": "ADB down",
+    "restart": "Restart ADB"
+  },
   "details": {
     "open": "Details of {name}",
     "status": "Status",
@@ -38,5 +51,27 @@
     "filteredText": "Change the search or pick another group.",
     "adbTitle": "ADB is not running",
     "adbText": "Angonan keeps trying to connect. Check the ADB settings if this continues."
+  },
+  "wireless": {
+    "open": "Wireless",
+    "title": "Connect wirelessly",
+    "fromUsb": "From a USB cable (any Android)",
+    "fromUsbHint": "Phone and PC must be on the same Wi-Fi. Once connected, the cable can be removed. Lasts until the phone restarts.",
+    "usbDevice": "Choose a USB phone",
+    "enable": "Make wireless",
+    "enabled": "The phone is connected over Wi-Fi.",
+    "pairTitle": "Pair with a code (Android 11+)",
+    "pairHint": "On the phone: Developer options, Wireless debugging, Pair device with pairing code.",
+    "address": "Address",
+    "code": "Code",
+    "pair": "Pair",
+    "paired": "The phone has been paired.",
+    "connectTitle": "Connect",
+    "searching": "Looking for phones on the network…",
+    "connect": "Connect",
+    "connected": "Connected to {address}.",
+    "current": "Connected over the network",
+    "disconnect": "Disconnect",
+    "disconnected": "Disconnected."
   }
 }

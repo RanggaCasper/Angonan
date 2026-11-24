@@ -1,7 +1,9 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { readDraggedDevices, registerDeviceFilter, registerDeviceNames, stateTone, useDevicesStore } from '../index'
+import en from '../locales/en.json'
+import id from '../locales/id.json'
+import { readDraggedDevices, registerDeviceSets, useDeviceSets, registerDeviceFilter, registerDeviceNames, stateTone, useDevicesStore } from '../index'
 import { writeDraggedDevices } from '../src/drag'
 import { gridLayout } from '../src/layout'
 import type { Device, DevicesChanged } from '../generated/devices'
@@ -96,6 +98,20 @@ describe('devices store', () => {
     off()
     expect(s.visible).toHaveLength(3)
   })
+})
+
+it('offers named sets of other layers', () => {
+  const groups = ref([{ id: 1, name: 'Toko' }])
+  registerDeviceSets(() => groups.value)
+  const sets = useDeviceSets()
+  expect(sets.value).toHaveLength(1)
+  groups.value = []
+  expect(sets.value).toEqual([])
+})
+
+it('translations have the same keys', () => {
+  const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v as object, `${p}${k}.`) : [`${p}${k}`]))
+  expect(keys(en)).toEqual(keys(id))
 })
 
 describe('grid layout', () => {

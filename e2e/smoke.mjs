@@ -22,6 +22,9 @@ try {
   assert.equal(await has('article.tile canvas'), modules.mirror, 'thumbnails')
   assert.equal(await has('.panel h2'), modules.groups, 'groups panel')
   assert.equal((await page.getByText('Sinkron: mati').count()) > 0, modules.sync, 'sync toggle')
+  const link = (name) => page.getByRole('link', { name })
+  assert.equal((await link('Massal').count()) > 0, modules.batch, 'batch page')
+  assert.equal((await link('Otomasi').count()) > 0, modules.automation, 'automation page')
   const tile = page.locator('article.tile', { hasText: 'Online' }).first()
   await tile.locator('.more').click()
   await page.getByRole('button', { name: 'Tutup' }).click()
@@ -35,6 +38,7 @@ try {
     const [win] = await Promise.all([browser.contexts()[0].waitForEvent('page'), tile.locator('.screen').click()])
     await win.locator('canvas').waitFor()
     assert.equal((await win.getByRole('button', { name: 'Beranda' }).count()) > 0, modules.control, 'control buttons')
+    assert.equal((await win.getByRole('button', { name: 'Rekam makro' }).count()) > 0, modules.automation, 'record button')
   }
   await page.getByRole('link', { name: 'Pengaturan' }).click()
   await page.getByRole('heading', { name: 'Pengaturan' }).waitFor()

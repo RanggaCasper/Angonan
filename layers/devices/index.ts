@@ -20,6 +20,6 @@ declare module '#layers/core' {
 
 export { useDevicesStore } from './stores/devices'
 export { DEVICE_DRAG_TYPE, readDraggedDevices } from './src/drag'
-export { registerDeviceFilter, registerDeviceNames } from './src/registry'
+export { registerDeviceFilter, registerDeviceNames, registerDeviceSets, useDeviceSets, type DeviceSet } from './src/registry'
 export { stateTone } from './src/state'
 export type { AdbStatus, Device, DeviceState, Transport } from './generated/devices'

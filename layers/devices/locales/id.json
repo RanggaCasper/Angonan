@@ -9,14 +9,27 @@
   "online": "{n} / {total} online",
   "close": "Tutup",
   "unknown": "Tidak diketahui",
-  "state": { "online": "Online", "unauthorized": "Belum diizinkan", "offline": "Offline", "unsupported": "Tidak didukung" },
-  "transport": { "usb": "USB", "tcp": "Jaringan", "emulator": "Emulator" },
+  "state": {
+    "online": "Online",
+    "unauthorized": "Belum diizinkan",
+    "offline": "Offline",
+    "unsupported": "Tidak didukung"
+  },
+  "transport": {
+    "usb": "USB",
+    "tcp": "Jaringan",
+    "emulator": "Emulator"
+  },
   "help": {
     "unauthorized": "Buka HP dan setujui dialog USB debugging.",
     "offline": "Sambungan terputus. Cabut lalu pasang lagi kabelnya.",
     "unsupported": "Membutuhkan Android 6.0 atau lebih baru."
   },
-  "adb": { "running": "ADB aktif", "down": "ADB terputus", "restart": "Mulai ulang ADB" },
+  "adb": {
+    "running": "ADB aktif",
+    "down": "ADB terputus",
+    "restart": "Mulai ulang ADB"
+  },
   "details": {
     "open": "Detail {name}",
     "status": "Status",
@@ -38,5 +51,27 @@
     "filteredText": "Ubah pencarian atau pilih grup lain.",
     "adbTitle": "ADB tidak berjalan",
     "adbText": "Angonan akan terus mencoba menyambung. Periksa pengaturan ADB bila ini berlanjut."
+  },
+  "wireless": {
+    "open": "Nirkabel",
+    "title": "Sambung nirkabel",
+    "fromUsb": "Dari kabel USB (semua Android)",
+    "fromUsbHint": "HP dan PC harus di Wi-Fi yang sama. Setelah tersambung, kabel boleh dicabut. Berlaku sampai HP dimulai ulang.",
+    "usbDevice": "Pilih HP USB",
+    "enable": "Jadikan nirkabel",
+    "enabled": "HP tersambung lewat Wi-Fi.",
+    "pairTitle": "Pasangkan dengan kode (Android 11+)",
+    "pairHint": "Di HP: Opsi pengembang, Proses debug nirkabel, Sambungkan perangkat dengan kode penyambungan.",
+    "address": "Alamat",
+    "code": "Kode",
+    "pair": "Pasangkan",
+    "paired": "HP berhasil dipasangkan.",
+    "connectTitle": "Sambungkan",
+    "searching": "Mencari HP di jaringan…",
+    "connect": "Sambungkan",
+    "connected": "Tersambung ke {address}.",
+    "current": "Tersambung lewat jaringan",
+    "disconnect": "Putuskan",
+    "disconnected": "Sambungan diputus."
   }
 }

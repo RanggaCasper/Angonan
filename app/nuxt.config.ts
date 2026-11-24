@@ -25,7 +25,7 @@ export default defineNuxtConfig({
     pageTransition: false,
   },
   experimental: { payloadExtraction: false, appManifest: false },
-  nitro: { prerender: { routes: ['/', '/control', '/settings'], crawlLinks: false, failOnError: false } },
+  nitro: { prerender: { routes: ['/', '/control', '/settings', '/batch', '/automation'], crawlLinks: false, failOnError: false } },
   vite: {
     clearScreen: false,
     server: { strictPort: true, fs: { allow: [dir('..')] } },

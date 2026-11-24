@@ -4,6 +4,7 @@ import { UiButton } from '#layers/ui'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DeviceDetails from '../components/DeviceDetails.vue'
 import DeviceGrid from '../components/DeviceGrid.vue'
+import WirelessDialog from '../components/WirelessDialog.vue'
 import type { TileSize } from '../src/layout'
 import { useDevicesStore } from '../stores/devices'
 
@@ -11,6 +12,7 @@ const t = useT('devices')
 const store = useDevicesStore()
 const sidebar = contributionsOf('devices.sidebar')
 const detailsOf = ref<string | null>(null)
+const wireless = ref(false)
 
 const SIZES: TileSize[] = ['s', 'm', 'l']
 const stored = localStorage.getItem('devices.tileSize')
@@ -42,6 +44,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
           {{ t('clear', { n: store.selection.length }) }}
         </UiButton>
         <span class="spacer" />
+        <UiButton size="s" @click="wireless = true">{{ t('wireless.open') }}</UiButton>
         <SlotOutlet name="devices.toolbar" />
         <span class="sizes" role="group" :aria-label="t('tileSize')">
           <UiButton v-for="s in SIZES" :key="s" size="s" icon :variant="size === s ? 'solid' : 'quiet'" :aria-pressed="size === s" @click="size = s">
@@ -72,6 +75,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         </div>
       </div>
     </section>
+    <WirelessDialog v-if="wireless" @close="wireless = false" />
     <DeviceDetails v-if="detailsOf" :id="detailsOf" :key="detailsOf" @close="detailsOf = null" />
   </div>
 </template>

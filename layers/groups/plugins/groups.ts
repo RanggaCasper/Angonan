@@ -1,5 +1,5 @@
 import { contribute, isTauri, registerMessages } from '#layers/core'
-import { registerDeviceFilter, registerDeviceNames } from '#layers/devices'
+import { registerDeviceFilter, registerDeviceNames, registerDeviceSets } from '#layers/devices'
 import { defineNuxtPlugin } from '#app'
 import type { Pinia } from 'pinia'
 import DeviceTags from '../components/DeviceTags.vue'
@@ -18,6 +18,7 @@ export default defineNuxtPlugin({
     contribute('devices.details', 'groups', { component: DeviceTags })
     contribute('devices.tile.badge', 'groups', { component: LabelBadges }, 50)
     const store = useGroupsStore(nuxt.$pinia as Pinia)
+    registerDeviceSets(() => store.groups)
     registerDeviceNames((device) => store.aliasOf(device))
     registerDeviceFilter('groups', (device) => store.activeMembers?.has(device.id) ?? true)
     if (isTauri()) void store.start()

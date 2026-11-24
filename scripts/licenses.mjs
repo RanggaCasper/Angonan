@@ -8,7 +8,7 @@ const manifest = JSON.parse(readFileSync(path.join(root, 'third_party/manifest.j
 const tree = execFileSync('cargo', ['tree', '--manifest-path', path.join(root, 'src-tauri/Cargo.toml'), '-p', 'angonan-app', '-e', 'normal', '--target', 'x86_64-pc-windows-msvc', '--prefix', 'none', '--color', 'never', '--format', '{p}|{l}'], { maxBuffer: 64 << 20 }).toString()
 const crates = [...new Set(tree.split('\n').map((l) => l.replace(/ \((\*|proc-macro|\/.*?|[A-Z]:.*?)\)/g, '').trim()).filter((l) => l && !l.startsWith('angonan')))].sort()
 
-const SHIPPED = ['vue', 'vue-router', 'nuxt', 'pinia', '@pinia/nuxt', 'vue-i18n', '@tanstack/vue-virtual', '@tanstack/virtual-core', '@tauri-apps/api', '@fontsource-variable/space-grotesk', '@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono']
+const SHIPPED = ['vue', 'vue-router', 'nuxt', 'pinia', '@pinia/nuxt', 'vue-i18n', '@tanstack/vue-virtual', '@tanstack/virtual-core', '@tauri-apps/api', '@tauri-apps/plugin-dialog', 'codemirror', '@codemirror/lang-javascript', '@codemirror/theme-one-dark', '@codemirror/state', '@codemirror/view', '@codemirror/language', '@codemirror/commands', '@codemirror/autocomplete', '@codemirror/search', '@codemirror/lint', '@fontsource-variable/space-grotesk', '@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono']
 const npm = SHIPPED.map((name) => {
   const dir = path.join(root, 'node_modules', name)
   const { version, license } = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'))
