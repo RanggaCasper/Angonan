@@ -1,0 +1,19 @@
+{
+  "identifier": "default",
+  "windows": ["main", "control-*"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-title",
+    "core:window:allow-set-size",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-close",
+    "shell-app:default",
+    "settings:default",
+    "devices:default",
+    "stream:default",
+    "control:default",
+    "sync:default",
+    "templates:default",
+    "groups:default"
+  ]
+}

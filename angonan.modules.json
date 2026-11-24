@@ -1,0 +1,10 @@
+{
+  "mirror": true,
+  "control": true,
+  "sync": true,
+  "templates": true,
+  "groups": true,
+  "batch": false,
+  "automation": false,
+  "api": false
+}

@@ -1,0 +1,26 @@
+use tauri_build::{Attributes, DefaultPermissionRule, InlinedPlugin};
+
+/// Plugin name and commands. `tests/permissions.rs` keeps this in step with the code.
+const PLUGINS: &[(&str, &[&str])] = &[
+    ("shell-app", &["get_modules", "get_realtime_endpoint", "open_control_window", "close_control_window"]),
+    ("settings", &["get", "set"]),
+    ("devices", &["list", "refresh", "adb_status", "restart_adb"]),
+    ("stream", &["stats"]),
+    ("control", &["key_action", "rotate", "screenshot", "type_text"]),
+    ("sync", &["start", "update_targets", "stop", "state", "type_text"]),
+    ("templates", &["list", "save", "remove"]),
+    ("groups", &["snapshot", "create", "rename", "remove", "reorder", "assign", "unassign", "set_alias", "set_labels"]),
+];
+
+fn main() {
+    let mut attributes = Attributes::new();
+    for (name, commands) in PLUGINS {
+        attributes = attributes.plugin(
+            name,
+            InlinedPlugin::new()
+                .commands(commands)
+                .default_permission(DefaultPermissionRule::AllowAllCommands),
+        );
+    }
+    tauri_build::try_build(attributes).expect("tauri build");
+}

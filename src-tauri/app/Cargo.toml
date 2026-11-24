@@ -1,0 +1,52 @@
+[package]
+name = "angonan-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "angonan"
+
+[lib]
+name = "angonan_app"
+
+[[bin]]
+name = "angonan"
+path = "src/main.rs"
+
+[[bin]]
+name = "gen-bindings"
+path = "src/bin/gen_bindings.rs"
+
+# One feature per optional module; scripts/modules.mjs derives the list from angonan.modules.json.
+[features]
+default = ["mirror", "control", "sync", "templates", "groups"]
+mirror = ["dep:angonan-stream"]
+control = ["mirror", "dep:angonan-control"]
+sync = ["control"]
+templates = ["dep:angonan-templates"]
+groups = ["dep:angonan-groups"]
+# Set by the Tauri CLI for release builds.
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+angonan-core.workspace = true
+angonan-adb.workspace = true
+angonan-storage.workspace = true
+angonan-realtime.workspace = true
+angonan-stream = { workspace = true, optional = true }
+angonan-control = { workspace = true, optional = true }
+angonan-templates = { workspace = true, optional = true }
+angonan-groups = { workspace = true, optional = true }
+bytes.workspace = true
+serde.workspace = true
+specta.workspace = true
+specta-typescript = "0.0.15"
+tauri = { version = "2", features = [] }
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+tokio.workspace = true
+tracing.workspace = true
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

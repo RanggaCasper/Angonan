@@ -117,6 +117,16 @@ impl SyncManager {
         }
     }
 
+    /// The device itself, plus its targets while it is the master.
+    pub fn audience(&self, id: &DeviceId) -> Vec<DeviceId> {
+        let state = self.state();
+        let mut out = vec![id.clone()];
+        if state.active && state.master.as_ref() == Some(id) {
+            out.extend(state.targets.into_iter().map(|t| t.id));
+        }
+        out
+    }
+
     /// Lifts fingers on a device and on its targets.
     pub(crate) fn release_input(&self, id: &DeviceId) {
         if let Some(s) = self.hub.existing(id) {
