@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+angonan-core = { path = "crates/core" }
+angonan-adb = { path = "crates/adb" }
+angonan-storage = { path = "crates/storage" }
+angonan-realtime = { path = "crates/realtime" }
+angonan-stream = { path = "crates/stream" }
+angonan-control = { path = "crates/control" }
+angonan-groups = { path = "crates/groups" }
+angonan-templates = { path = "crates/templates" }
+angonan-testkit = { path = "crates/testkit" }
+async-trait = "0.1"
+bytes = "1"
+futures-util = "0.3"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+specta = { version = "=2.0.0-rc.28", features = ["derive"] }
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "process", "fs"] }
+tokio-tungstenite = "0.28"
+tracing = "0.1"
+rand = "0.9"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true

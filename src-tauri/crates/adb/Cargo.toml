@@ -1,0 +1,15 @@
+[package]
+name = "angonan-adb"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+angonan-core.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+angonan-testkit.workspace = true
