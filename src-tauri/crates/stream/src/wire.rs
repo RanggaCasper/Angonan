@@ -17,10 +17,18 @@ pub enum ProfileKind {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(tag = "t", rename_all = "camelCase")]
 pub enum VideoClientMsg {
-    Sub { id: DeviceId, handle: u16, profile: ProfileKind },
-    Unsub { handle: u16 },
+    Sub {
+        id: DeviceId,
+        handle: u16,
+        profile: ProfileKind,
+    },
+    Unsub {
+        handle: u16,
+    },
     /// The decoder lost sync and needs a keyframe.
-    Refresh { handle: u16 },
+    Refresh {
+        handle: u16,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

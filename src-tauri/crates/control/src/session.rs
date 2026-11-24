@@ -273,9 +273,10 @@ mod tests {
     fn session() -> (Arc<Session>, tokio::io::DuplexStream, oneshot::Receiver<Option<String>>) {
         let (host, device) = tokio::io::duplex(1024);
         let (tx, rx) = oneshot::channel();
-        let s = Session::start(DeviceId::new("A"), Size::new(128, 200), Box::new(host), Box::new(()), move |r| {
-            let _ = tx.send(r);
-        });
+        let s =
+            Session::start(DeviceId::new("A"), Size::new(128, 200), Box::new(host), Box::new(()), move |r| {
+                let _ = tx.send(r);
+            });
         (s, device, rx)
     }
 

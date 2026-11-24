@@ -61,7 +61,11 @@ fn aliases_and_labels() {
     let s = g.set_labels(&d("1"), &["merah".into(), "Merah".into(), "lantai 2".into()]).unwrap();
     assert_eq!(
         s.tags,
-        [DeviceTag { id: d("1"), alias: Some("Kasir 1".into()), labels: vec!["lantai 2".into(), "merah".into()] }]
+        [DeviceTag {
+            id: d("1"),
+            alias: Some("Kasir 1".into()),
+            labels: vec!["lantai 2".into(), "merah".into()]
+        }]
     );
     g.set_labels(&d("1"), &[]).unwrap();
     assert!(g.set_alias(&d("1"), "").unwrap().tags.is_empty());

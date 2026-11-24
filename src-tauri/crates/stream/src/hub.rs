@@ -1,12 +1,12 @@
 use crate::protocol::{self, Packet, RESET_VIDEO};
 use crate::wire::{self, FrameKind, ProfileKind, VideoClientMsg};
 use angonan_core::ports::{
-    DeviceDirectory, MirrorConnection, MirrorOptions, MirrorServerPort, RealtimeConn,
-    RealtimeHandler, RealtimeOut,
+    DeviceDirectory, MirrorConnection, MirrorOptions, MirrorServerPort, RealtimeConn, RealtimeHandler,
+    RealtimeOut,
 };
 use angonan_core::{
-    AppError, AppResult, DeviceId, DeviceState, DevicesChanged, EventBus, SettingsChanged,
-    SettingsStore, Size, VideoGeometryChanged, VideoProfile,
+    AppError, AppResult, DeviceId, DeviceState, DevicesChanged, EventBus, SettingsChanged, SettingsStore,
+    Size, VideoGeometryChanged, VideoProfile,
 };
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -283,8 +283,7 @@ impl StreamHub {
                 }
                 continue;
             };
-            let online =
-                self.directory.get(&entry.id).is_some_and(|d| d.state == DeviceState::Online);
+            let online = self.directory.get(&entry.id).is_some_and(|d| d.state == DeviceState::Online);
             if !online {
                 self.set_state(&entry, StreamLifecycle::Cold, None);
                 tokio::select! {
@@ -313,12 +312,7 @@ impl StreamHub {
     }
 
     /// One server run. `Ok` means it was stopped on purpose.
-    async fn session(
-        &self,
-        entry: &Entry,
-        profile: VideoProfile,
-        backoff: &mut Duration,
-    ) -> AppResult<()> {
+    async fn session(&self, entry: &Entry, profile: VideoProfile, backoff: &mut Duration) -> AppResult<()> {
         {
             // Headers of the previous session must not reach new subscribers.
             let mut i = entry.inner.lock().expect("poisoned");
@@ -334,9 +328,7 @@ impl StreamHub {
             if self.desired(entry).is_none() {
                 return Ok(());
             }
-            self.mirror
-                .start(&entry.id, MirrorOptions { video: Some(profile), power_on: false })
-                .await?
+            self.mirror.start(&entry.id, MirrorOptions { video: Some(profile), power_on: false }).await?
         };
         let MirrorConnection { video, mut control, server: _server } = conn;
         let mut video = video.ok_or_else(|| failed(&"no video socket"))?;

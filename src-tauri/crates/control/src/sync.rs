@@ -167,8 +167,8 @@ impl SyncManager {
 
     fn hold(&self, id: &DeviceId) {
         let state = self.state();
-        let wanted = state.active
-            && (state.master.as_ref() == Some(id) || state.targets.iter().any(|t| t.id == *id));
+        let wanted =
+            state.active && (state.master.as_ref() == Some(id) || state.targets.iter().any(|t| t.id == *id));
         if let Some(s) = self.hub.existing(id).filter(|_| wanted) {
             self.leases.lock().expect("poisoned").insert(id.clone(), s.lease());
         }

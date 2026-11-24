@@ -24,10 +24,7 @@ async fn start(
 
 #[tauri::command]
 #[specta::specta]
-async fn update_targets(
-    sync: State<'_, Arc<SyncManager>>,
-    targets: Vec<DeviceId>,
-) -> AppResult<SyncState> {
+async fn update_targets(sync: State<'_, Arc<SyncManager>>, targets: Vec<DeviceId>) -> AppResult<SyncState> {
     sync.inner().update_targets(targets)
 }
 

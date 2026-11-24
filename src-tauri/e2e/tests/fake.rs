@@ -1,9 +1,7 @@
 //! Full backend against fake phones: adb, stream, control and realtime together.
 
 use angonan_adb::{AdbConfig, AdbService};
-use angonan_control::{
-    ControlHub, InputHandler, KeyAction, SyncManager, SyncTargetStatus, TextStatus,
-};
+use angonan_control::{ControlHub, InputHandler, KeyAction, SyncManager, SyncTargetStatus, TextStatus};
 use angonan_core::ports::{DeviceDirectory, RealtimeHandler};
 use angonan_core::{DeviceId, EventBus, SettingsStore};
 use angonan_realtime::{RealtimeEndpoint, RealtimeServer};
@@ -17,9 +15,7 @@ use std::time::Duration;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
-type Ws = tokio_tungstenite::WebSocketStream<
-    tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
->;
+type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 struct Stack {
     fake: FakeAdb,
@@ -41,18 +37,11 @@ async fn stack(devices: Vec<FakeDevice>) -> Stack {
     let server = ScrcpyServer::new(adb.port(), Bytes::from_static(b"JAR"));
     let stream = StreamHub::new(server.clone(), adb.clone(), settings, bus.clone());
     let shots = tempfile::tempdir().unwrap();
-    let control = ControlHub::new(
-        server.clone(),
-        adb.clone(),
-        adb.port(),
-        bus.clone(),
-        shots.path().to_path_buf(),
-    );
+    let control =
+        ControlHub::new(server.clone(), adb.clone(), adb.port(), bus.clone(), shots.path().to_path_buf());
     let sync = SyncManager::new(control.clone());
-    let handlers: Vec<Arc<dyn RealtimeHandler>> = vec![
-        Arc::new(VideoHandler(stream.clone())),
-        InputHandler::new(control.clone(), sync.clone()),
-    ];
+    let handlers: Vec<Arc<dyn RealtimeHandler>> =
+        vec![Arc::new(VideoHandler(stream.clone())), InputHandler::new(control.clone(), sync.clone())];
     let rt = RealtimeServer::bind(vec!["http://test".into()], handlers).await.unwrap();
     let endpoint = rt.endpoint();
     tokio::spawn(rt.run());

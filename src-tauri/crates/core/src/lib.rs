@@ -8,8 +8,6 @@ pub mod ports;
 mod types;
 
 pub use bus::{Event, EventBus};
-pub use config::{
-    AdbSettings, PerformanceSettings, Settings, SettingsChanged, SettingsStore, VideoProfile,
-};
+pub use config::{AdbSettings, PerformanceSettings, Settings, SettingsChanged, SettingsStore, VideoProfile};
 pub use error::{AppError, AppResult};
 pub use types::*;

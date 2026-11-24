@@ -3,8 +3,7 @@ use crate::props::{self, Props};
 use crate::wire::{self, Entry};
 use angonan_core::ports::{AdbPort, DeviceDirectory};
 use angonan_core::{
-    AdbStatus, AppError, AppResult, Device, DeviceId, DeviceSnapshot, DeviceState, DevicesChanged,
-    EventBus,
+    AdbStatus, AppError, AppResult, Device, DeviceId, DeviceSnapshot, DeviceState, DevicesChanged, EventBus,
 };
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -193,8 +192,7 @@ impl AdbService {
         let mut fresh = Vec::new();
         let seen: BTreeMap<DeviceId, Entry> =
             entries.into_iter().map(|e| (DeviceId::new(e.serial.clone()), e)).collect();
-        let removed: Vec<DeviceId> =
-            r.devices.keys().filter(|id| !seen.contains_key(id)).cloned().collect();
+        let removed: Vec<DeviceId> = r.devices.keys().filter(|id| !seen.contains_key(id)).cloned().collect();
         for id in &removed {
             r.devices.remove(id);
             self.client.forget(id);
@@ -208,8 +206,7 @@ impl AdbService {
             let old = r.devices.get(&id);
             // "unsupported" is an online device that was already probed.
             let same = old.is_some_and(|d| {
-                d.state == state
-                    || (d.state == DeviceState::Unsupported && state == DeviceState::Online)
+                d.state == state || (d.state == DeviceState::Unsupported && state == DeviceState::Online)
             });
             if same {
                 continue;

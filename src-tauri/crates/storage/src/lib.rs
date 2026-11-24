@@ -31,8 +31,7 @@ fn err(e: rusqlite::Error) -> AppError {
 impl SqliteDatabase {
     pub fn open(path: &Path) -> AppResult<Self> {
         if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)
-                .map_err(|e| AppError::Storage { detail: e.to_string() })?;
+            std::fs::create_dir_all(dir).map_err(|e| AppError::Storage { detail: e.to_string() })?;
         }
         Self::init(Connection::open(path).map_err(err)?)
     }
@@ -101,9 +100,7 @@ impl Database for SqliteDatabase {
                             ValueRef::Null | ValueRef::Blob(_) => SqlValue::Null,
                             ValueRef::Integer(v) => SqlValue::Int(v),
                             ValueRef::Real(v) => SqlValue::Real(v),
-                            ValueRef::Text(t) => {
-                                SqlValue::Text(String::from_utf8_lossy(t).into_owned())
-                            }
+                            ValueRef::Text(t) => SqlValue::Text(String::from_utf8_lossy(t).into_owned()),
                         })
                     })
                     .collect()
@@ -126,7 +123,8 @@ impl Database for SqliteDatabase {
 mod tests {
     use super::*;
 
-    const V1: Migration = Migration { version: 1, sql: "CREATE TABLE t_a (id INTEGER PRIMARY KEY, name TEXT UNIQUE)" };
+    const V1: Migration =
+        Migration { version: 1, sql: "CREATE TABLE t_a (id INTEGER PRIMARY KEY, name TEXT UNIQUE)" };
     const V2: Migration = Migration { version: 2, sql: "ALTER TABLE t_a ADD COLUMN note TEXT" };
 
     #[test]

@@ -71,9 +71,8 @@ mod tests {
 
     #[test]
     fn splits_annexb_into_config_and_frames() {
-        let raw = [
-            0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2, 0, 0, 1, 0x06, 9, 0, 0, 1, 0x65, 3, 0, 0, 1, 0x41, 4,
-        ];
+        let raw =
+            [0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2, 0, 0, 1, 0x06, 9, 0, 0, 1, 0x65, 3, 0, 0, 1, 0x41, 4];
         let c = Clip::from_annexb(&raw);
         assert_eq!(c.packets.len(), 3);
         assert_eq!(c.packets[0].data, [0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2]);

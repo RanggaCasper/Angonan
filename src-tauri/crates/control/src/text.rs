@@ -58,9 +58,7 @@ async fn one(hub: &Arc<ControlHub>, id: &DeviceId, text: &str) -> AppResult<Text
     let _lease = session.lease();
     match plan(hub.device(id).and_then(|d| d.api_level), text) {
         Plan::Paste => session.set_clipboard(text, true).await.map(|()| TextStatus::Sent),
-        Plan::ClipboardOnly => {
-            session.set_clipboard(text, false).await.map(|()| TextStatus::ManualPaste)
-        }
+        Plan::ClipboardOnly => session.set_clipboard(text, false).await.map(|()| TextStatus::ManualPaste),
         Plan::Inject => {
             session.input(&InputEvent::Text(text.to_owned()));
             Ok(TextStatus::Sent)

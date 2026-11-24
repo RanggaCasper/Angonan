@@ -51,8 +51,7 @@ impl AdbClient {
 
     async fn shell_inner(&self, id: &DeviceId, command: &str) -> AppResult<ShellOutput> {
         if self.has_shell_v2(id).await? {
-            let mut sock =
-                wire::open_device(self.port(), id, &format!("shell,v2,raw:{command}")).await?;
+            let mut sock = wire::open_device(self.port(), id, &format!("shell,v2,raw:{command}")).await?;
             let mut output = Vec::new();
             loop {
                 let mut head = [0u8; 5];
@@ -117,11 +116,7 @@ fn split_exit_code(raw: Vec<u8>) -> ShellOutput {
     ShellOutput { output: raw[..at].to_vec(), exit_code: code }
 }
 
-async fn limited<T>(
-    limit: Duration,
-    what: &str,
-    f: impl Future<Output = AppResult<T>>,
-) -> AppResult<T> {
+async fn limited<T>(limit: Duration, what: &str, f: impl Future<Output = AppResult<T>>) -> AppResult<T> {
     timeout(limit, f).await.unwrap_or_else(|_| Err(AppError::internal(format!("{what}: timeout"))))
 }
 

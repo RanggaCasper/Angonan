@@ -1,5 +1,5 @@
 // Drives the real Windows app (WebView2) against fake phones and checks Fase 1 end to end.
-// Needs: pnpm setup, `cargo build --release -p angonan-testkit --bin fake-adb`,
+// Needs: pnpm bootstrap, `cargo build --release -p angonan-testkit --bin fake-adb`,
 //        and a build of the app (debug or release): node e2e/ui.mjs [path/to/angonan.exe]
 // Real devices are never touched: the app is pointed at the fake adb server.
 import { chromium } from 'playwright-core'

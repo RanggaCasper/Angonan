@@ -7,7 +7,7 @@
     "node": ">=24.15.0"
   },
   "scripts": {
-    "setup": "node scripts/fetch-third-party.mjs && pnpm gen:bindings",
+    "bootstrap": "node scripts/fetch-third-party.mjs && pnpm gen:bindings",
     "dev:web": "nuxt dev app --port 1420 --host localhost",
     "build:web": "nuxt generate app",
     "dev": "node scripts/tauri.mjs dev",
@@ -19,6 +19,8 @@
     "test": "node scripts/test.mjs",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --workspace",
     "test:emulator": "cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1",
+    "licenses:update": "node scripts/licenses.mjs",
+    "test:ui": "node e2e/ui.mjs",
     "new:module": "node scripts/new-module.mjs"
   },
   "devDependencies": {

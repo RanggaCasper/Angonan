@@ -80,10 +80,8 @@ pub fn parse_devices(list: &str) -> Vec<Entry> {
             } else {
                 rest.split_whitespace().next()?
             };
-            let model = rest
-                .split_whitespace()
-                .find_map(|p| p.strip_prefix("model:"))
-                .map(|m| m.replace('_', " "));
+            let model =
+                rest.split_whitespace().find_map(|p| p.strip_prefix("model:")).map(|m| m.replace('_', " "));
             Some(Entry { serial: serial.to_owned(), state: state.to_owned(), model })
         })
         .collect()
@@ -101,7 +99,10 @@ mod tests {
                     X1                     no permissions (udev); see [http://x] usb:1 transport_id:9\n";
         let d = parse_devices(list);
         assert_eq!(d.len(), 4);
-        assert_eq!(d[0], Entry { serial: "R58M123ABCD".into(), state: "device".into(), model: Some("SM A525F".into()) });
+        assert_eq!(
+            d[0],
+            Entry { serial: "R58M123ABCD".into(), state: "device".into(), model: Some("SM A525F".into()) }
+        );
         assert_eq!((d[1].serial.as_str(), d[1].state.as_str()), ("192.168.1.5:5555", "offline"));
         assert_eq!(d[2].state, "unauthorized");
         assert_eq!(d[3].state, "no permissions");

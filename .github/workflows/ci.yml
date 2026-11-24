@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  frontend:
+    name: Lint, batas modul, test frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm check:boundaries
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  backend:
+    name: Test backend (tanpa Tauri)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: rustfmt, clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: cargo fmt --all --check
+        working-directory: src-tauri
+      - run: cargo clippy --workspace --exclude angonan-app --all-targets -- -D warnings
+        working-directory: src-tauri
+      - run: cargo test --workspace --exclude angonan-app
+        working-directory: src-tauri
+
+  windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/fetch-third-party.mjs
+      - run: pnpm build:web
+      - name: Bindings TypeScript sesuai backend
+        run: |
+          pnpm gen:bindings
+          git diff --exit-code -- layers
+      - name: Lisensi pihak ketiga mutakhir
+        run: node scripts/licenses.mjs --check
+      - run: cargo clippy -p angonan-app --all-targets -- -D warnings
+        working-directory: src-tauri
+      - run: cargo test --workspace
+        working-directory: src-tauri
+      - run: node scripts/tauri.mjs build
+      - run: cargo build --release -p angonan-testkit --bin fake-adb
+        working-directory: src-tauri
+      - name: Test UI di WebView2 dengan HP tiruan
+        run: node e2e/ui.mjs src-tauri/target/release/angonan.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: angonan-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            e2e/out/*.png
+
+  modules:
+    name: Modul dimatikan satu per satu
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/fetch-third-party.mjs
+      - run: cargo build --release -p angonan-testkit --bin fake-adb
+        working-directory: src-tauri
+      - run: node scripts/modules-matrix.mjs
+
+  emulator:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [23, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node scripts/fetch-third-party.mjs
+      - run: cargo test -p angonan-e2e --test emulator --no-run
+        working-directory: src-tauri
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          script: cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1 --nocapture

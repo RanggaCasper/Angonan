@@ -81,12 +81,7 @@ impl RealtimeServer {
     }
 }
 
-async fn serve(
-    sock: TcpStream,
-    origins: &[String],
-    handlers: &Handlers,
-    token: &str,
-) -> AppResult<()> {
+async fn serve(sock: TcpStream, origins: &[String], handlers: &Handlers, token: &str) -> AppResult<()> {
     #[allow(clippy::result_large_err)] // signature fixed by tungstenite
     let check = |req: &Request, res: Response| {
         let origin = req.headers().get("origin").and_then(|o| o.to_str().ok());

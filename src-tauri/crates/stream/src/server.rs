@@ -1,6 +1,4 @@
-use angonan_core::ports::{
-    AdbPort, BoxedDuplex, MirrorConnection, MirrorOptions, MirrorServerPort,
-};
+use angonan_core::ports::{AdbPort, BoxedDuplex, MirrorConnection, MirrorOptions, MirrorServerPort};
 use angonan_core::{AppError, AppResult, DeviceId, DevicesChanged, EventBus};
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -112,7 +110,11 @@ impl ScrcpyServer {
                     }
                 }
                 Ok(sock) => return Ok(sock),
-                Err(e @ (AppError::DeviceNotFound { .. } | AppError::DeviceOffline { .. } | AppError::Unauthorized { .. })) => return Err(e),
+                Err(
+                    e @ (AppError::DeviceNotFound { .. }
+                    | AppError::DeviceOffline { .. }
+                    | AppError::Unauthorized { .. }),
+                ) => return Err(e),
                 Err(_) => {}
             }
             if Instant::now() >= deadline {
@@ -135,7 +137,11 @@ fn watch_log(mut shell: BoxedDuplex, id: DeviceId, ended: watch::Sender<Option<S
                     tracing::debug!("{id}: {}", text.trim_end());
                     tail.push_str(&text);
                     if tail.len() > 2000 {
-                        let cut = tail.char_indices().map(|(i, _)| i).find(|i| *i >= tail.len() - 1000).unwrap_or(0);
+                        let cut = tail
+                            .char_indices()
+                            .map(|(i, _)| i)
+                            .find(|i| *i >= tail.len() - 1000)
+                            .unwrap_or(0);
                         tail.drain(..cut);
                     }
                 }
@@ -222,11 +228,8 @@ mod tests {
     #[tokio::test]
     async fn reports_the_server_log_when_it_exits_early() {
         let s = ScrcpyServer::new(Arc::new(NoAdb), Bytes::new());
-        let e = s
-            .start(&DeviceId::new("A"), MirrorOptions { video: None, power_on: false })
-            .await
-            .err()
-            .unwrap();
+        let e =
+            s.start(&DeviceId::new("A"), MirrorOptions { video: None, power_on: false }).await.err().unwrap();
         assert!(e.to_string().contains("ERROR: boom"), "{e}");
     }
 }

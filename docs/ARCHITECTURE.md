@@ -1,7 +1,23 @@
-# Angonan: Rencana Arsitektur
+# Angonan: Arsitektur
 
-Status: **draf, menunggu konfirmasi**. Belum ada kode yang ditulis.
-Tanggal: 25 November 2026.
+Disetujui 25 November 2026 (K1–K6 sesuai usulan); Fase 1 dibangun mengikuti dokumen ini.
+
+**Perubahan saat pembangunan:**
+
+| Rencana | Yang dibangun | Alasan |
+|---|---|---|
+| Server WebSocket di `stream` | crate fondasi `realtime` | dipakai bersama `stream` (video) dan `control` (input) |
+| Port `DisplayGeometry` | event bus `VideoGeometryChanged` + `dumpsys` | lebih sederhana, tanpa trait baru |
+| `control` membuka server sendiri | port `MirrorServerPort`, dipenuhi `stream` | `control` butuh modul `mirror` |
+| Command `stream.setVisible`/`setProfile` | pesan WebSocket `sub`/`unsub` | langganan mati bersama koneksi; jendela yang crash tidak meninggalkan stream |
+| Pesan input langsung `touch` | ditambah `open` | gestur pertama tidak menumpuk saat sesi baru dibuka |
+| `devices:adbStatus`, `x:changed` | `plugin:<modul>:<nama>` dari tauri-specta | nama event dibuat otomatis |
+| `AppError` | ditambah `controlFailed` | |
+| @nuxtjs/i18n | vue-i18n langsung di `layers/core` | routing per bahasa tidak diperlukan |
+| Auto-import Nuxt sebagian | mati sepenuhnya | test tidak butuh lingkungan Nuxt |
+| `xtask` (Rust) | skrip Node di `scripts/` | tanpa kompilasi tambahan |
+| Screenshot ke file atau clipboard | file saja (`Gambar/Angonan`) | clipboard menyusul |
+| `settings.patch` | `settings.set` | satu objek utuh divalidasi backend |
 
 Isi: [1 Versi](#1-versi-yang-dikunci) · [2 Modul](#2-diagram-modul-dan-arah-dependensi) · [3 Folder](#3-struktur-folder) · [4 Kontrak](#4-kontrak-frontendbackend) · [5 Alur data](#5-alur-data-penting) · [6 Penegakan batas](#6-penegakan-batas-modul) · [7 Test & CI](#7-test-dan-ci) · [8 Urutan kerja](#8-urutan-kerja-fase-1) · [9 Risiko](#9-risiko) · [10 Keputusan](#10-keputusan-yang-perlu-dikonfirmasi)
 
@@ -17,7 +33,7 @@ Diperiksa di npm, crates.io, dan GitHub pada tanggal di atas.
 | Nuxt | 4.7.0 | butuh Node ≥ 24.15; mesin ini 24.21 |
 | Vue / Pinia / @pinia/nuxt | 3.5.x / 4.1 / 1.0 | |
 | TypeScript | **6.0.3**, bukan 7.0 | `typescript-eslint` baru mendukung `<6.1`; tanpa itu lint batas modul tidak jalan |
-| @nuxtjs/i18n | 10.6 | `strategy: 'no_prefix'`; `id` default, `en` siap |
+| vue-i18n | 11.4 | `id` default, `en` lengkap |
 | Vitest / @nuxt/test-utils | 5.1 / 4.4 | |
 | ESLint + eslint-plugin-boundaries | 10 + 7.4 | |
 | tauri-specta | `=2.0.0-rc.29` | masih RC, jadi dikunci persis; lihat §4.1 |
@@ -55,6 +71,7 @@ flowchart TB
   subgraph fondasi["Fondasi: selalu aktif"]
     adb
     storage
+    realtime
   end
 
   core["core<br/>tipe, error, event bus, config, ports (trait)"]
@@ -70,6 +87,7 @@ flowchart TB
   api --> core
   adb --> core
   storage --> core
+  realtime --> core
 ```
 
 **Crate fitur dan fondasi hanya bergantung pada `core`.** Kemampuan lintas modul
@@ -78,9 +96,10 @@ lewat trait di `core::ports`; implementasinya disuntikkan oleh `app`.
 | Port | Dipenuhi oleh | Dipakai oleh |
 |---|---|---|
 | `DeviceDirectory`: daftar dan status perangkat | adb | stream, control, batch, automation, api |
-| `AdbPort`: shell, push, pull, forward/reverse, spawn | adb | stream, control, batch |
+| `AdbPort`: shell, exec, push, layanan mentah | adb | stream, control, batch |
 | `Database`: koneksi dan registrasi migrasi | storage | groups, templates, automation |
-| `DisplayGeometry`: ukuran dan rotasi layar terkini | stream | control |
+| `MirrorServerPort`: menyalakan scrcpy-server | stream | stream, control |
+| `RealtimeHandler`: melayani satu peran WebSocket | stream, control | realtime |
 | `InputPort`: tap, swipe, key, teks | control | automation, api |
 | `JobPort`: kirim dan pantau job | batch | automation, api |
 
@@ -191,7 +210,7 @@ Angonan/
 │  ├─ crates/
 │  │  ├─ core/       src/{lib,types,error,bus,config}.rs  src/ports/
 │  │  ├─ adb/        src/{lib,wire,tracker,server_pool,props}.rs  tests/  README.md
-│  │  ├─ storage/
+│  │  ├─ storage/  realtime/
 │  │  ├─ stream/     src/{lib,protocol,session,policy,hub,ws}.rs
 │  │  ├─ control/    src/{lib,protocol,session,fanout,text,geometry}.rs
 │  │  ├─ groups/     src/{lib,repo}.rs  migrations/
@@ -201,10 +220,12 @@ Angonan/
 │  │  └─ api/                  Fase 3
 │  ├─ app/
 │  │  ├─ tauri.conf.json  capabilities/  build.rs
-│  │  └─ src/  main.rs  wiring.rs  plugins/<modul>.rs
-│  └─ xtask/                   gen-bindings, check-boundaries, fetch-third-party, new-module
+│  │  └─ src/  main.rs  wiring.rs  plugins/<modul>.rs  bin/gen_bindings.rs
+│  └─ e2e/                     integrasi: HP tiruan, emulator, latency
+├─ scripts/                    modules, tauri, check-boundaries, fetch-third-party, licenses, new-module
+├─ tests/boundaries-fixtures/  pelanggaran yang harus ditolak
 ├─ third_party/                manifest.json (URL+SHA-256); biner tidak masuk git
-└─ e2e/                        integrasi dengan Android emulator
+└─ e2e/                        aplikasi asli lewat WebView2: ui, smoke, perf
 ```
 
 **Catatan 1: kenapa `app/` adalah rootDir Nuxt.** Nuxt memindai `<rootDir>/layers/*`
@@ -216,7 +237,7 @@ rootDir `app/`, hanya layer di `extends` yang dimuat.
 komponen semua layer tersedia global tanpa `import`, sehingga pelanggaran batas tidak
 terlihat oleh ESLint. Setiap layer memakai `imports: { scan: false }` dan
 `components: false`; semua pemakaian di-import eksplisit dari `#layers/<nama>`.
-Auto-import bawaan Vue/Nuxt (`ref`, `computed`) tetap aktif.
+Auto-import bawaan Vue/Nuxt juga dimatikan.
 
 ---
 
@@ -228,7 +249,7 @@ Auto-import bawaan Vue/Nuxt (`ref`, `computed`) tetap aktif.
 - Setiap modul menjadi satu plugin Tauri dengan `tauri_specta::Builder` sendiri
   (`plugin_name`), dan diekspor ke `layers/<modul>/generated/bindings.ts`. Dengan begitu
   `layers/core` tidak menampung tipe milik fitur.
-- CI menjalankan `xtask gen-bindings` lalu `git diff --exit-code`.
+- CI menjalankan `pnpm gen:bindings` lalu `git diff --exit-code`.
 - Pemetaan plugin ke layer pemilik bindings: `app`→core, `devices`→devices,
   `stream` dan `control`→mirror, `sync` dan `templates`→sync, `groups`→groups,
   `settings`→settings.
@@ -258,18 +279,17 @@ Semua mengembalikan `Result<T, AppError>`.
 
 | Plugin | Command | Input → Output |
 |---|---|---|
-| app | `getModules` | → `ModuleInfo[]` |
-| app | `getRealtimeEndpoint` | → `{ url, token }` (WebSocket lokal, §4.5) |
-| app | `openControlWindow` / `closeControlWindow` | `DeviceId` → `()` |
+| shell-app | `getModules` | → `ModuleInfo[]` |
+| shell-app | `getRealtimeEndpoint` | → `{ url, token }` (WebSocket lokal, §4.5) |
+| shell-app | `openControlWindow` / `closeControlWindow` | `DeviceId` → `()` |
 | devices | `list` | → `DeviceSnapshot { rev, devices: Device[] }` |
 | devices | `refresh` | `DeviceId` → `Device` |
 | devices | `adbStatus` / `restartAdb` | → `AdbStatus` |
-| stream | `setVisible` | `{ windowId, ids }`: daftar yang tampak (deklaratif, idempoten) |
-| stream | `setProfile` | `{ id, profile: Thumb \| Full }` |
 | stream | `stats` | → `StreamStats[]` |
 | control | `keyAction` | `{ id, action: Back \| Home \| Recent \| VolUp \| VolDown \| Power }` |
 | control | `rotate` | `DeviceId` |
-| control | `screenshot` | `{ id, target: File \| Clipboard }` → `ScreenshotResult` (PNG via `screencap -p`) |
+| control | `screenshot` | `DeviceId` → `ScreenshotResult` (PNG via `screencap -p`) |
+| control | `typeText` | `{ id, text }`: ikut ke target bila `id` master |
 | sync | `start` | `{ master, targets }` → `SyncState` |
 | sync | `updateTargets` / `stop` / `state` | → `SyncState` |
 | sync | `typeText` | `{ targets, text }` → `TextResult[]` (per perangkat) |
@@ -277,7 +297,7 @@ Semua mengembalikan `Result<T, AppError>`.
 | groups | `list` / `create` / `rename` / `remove` / `reorder` | `Group` |
 | groups | `assign` / `unassign` | `{ groupId, ids }` |
 | groups | `setAlias` / `setLabels` | `{ id, … }` |
-| settings | `get` / `patch` | `Settings` |
+| settings | `get` / `set` | `Settings` |
 
 ```ts
 // dihasilkan otomatis; contoh bentuknya
@@ -329,11 +349,13 @@ Biner server → klien (big-endian), satu koneksi per worker
   …   session: u32 lebar, u32 tinggi │ lainnya: H.264 Annex B
 ```
 
-Pesan JSON klien (`RealtimeClientMsg`, tipenya juga diekspor specta):
+Pesan JSON klien (`VideoClientMsg` dan `InputClientMsg`, tipenya juga diekspor specta):
 
 ```ts
-| { t: 'hello'; token: string; role: 'video' | 'input' }
-| { t: 'sub' | 'unsub'; id: string; profile: 'thumb' | 'full' }
+// pesan pertama: { token, role: 'video' | 'input' }
+| { t: 'sub'; id: string; handle: number; profile: 'thumb' | 'full' }
+| { t: 'unsub' | 'refresh'; handle: number }
+| { t: 'open'; id: string }
 | { t: 'touch'; id: string; phase: 'down' | 'move' | 'up' | 'cancel'; pointer: number; p: Point01 }
 | { t: 'scroll'; id: string; p: Point01; dx: number; dy: number }
 | { t: 'key'; id: string; phase: 'down' | 'up'; keycode: number; meta: number }
@@ -434,8 +456,8 @@ target terlepas atau sinkron dihentikan di tengah gestur, backend mengirim `canc
 
 Sekumpulan Web Worker (default 2–4) memegang banyak `VideoDecoder`. Canvas dipindah
 lewat `OffscreenCanvas`, konfigurasi `optimizeForLatency: true`, Annex B tanpa
-`description`. Grid memakai virtualisasi `@tanstack/vue-virtual`; `setVisible` dikirim
-dengan debounce. Codec di luar H.264 tidak dipakai.
+`description`. Grid memakai virtualisasi `@tanstack/vue-virtual`; ubin yang
+tidak dirender berhenti berlangganan. Codec di luar H.264 tidak dipakai.
 
 ---
 
@@ -448,10 +470,11 @@ dengan debounce. Codec di luar H.264 tidak dipakai.
 | `core` tidak import fitur; `ui` tidak import `devices`/fitur | `boundaries` | lint |
 | Tidak ada siklus | `dependency-cruiser` | CI |
 | Tidak ada `invoke`/`listen` mentah di luar `core` dan `generated/` | `no-restricted-imports` | lint |
-| Crate fitur/fondasi hanya bergantung pada `core` (dev: `testkit`) | `xtask check-boundaries` (cargo metadata) | CI |
-| Hanya `app` bergantung pada `tauri` | `xtask check-boundaries` | CI |
+| Crate fitur/fondasi hanya bergantung pada `core` (dev: `testkit`, fondasi) | `scripts/check-boundaries.mjs` (cargo metadata) | CI |
+| Hanya `app` bergantung pada `tauri` | `scripts/check-boundaries.mjs` | CI |
+| Command di bindings = izin di `build.rs` | `scripts/check-boundaries.mjs` | CI |
 | Internal crate tidak bocor | modul privat, ekspor hanya di `lib.rs` | kompilasi |
-| Setiap modul punya README, index/lib, dan test | `xtask check-boundaries` | CI |
+| Setiap modul punya README, index/lib, dan test | `scripts/check-boundaries.mjs` | CI |
 
 Aturan ini juga dites: `tests/boundaries-fixtures/` berisi pelanggaran yang disengaja,
 dan CI memastikan masing-masing **ditolak**.
@@ -499,10 +522,10 @@ Spike ada di depan karena hasilnya menentukan desain grid.
 
 | # | Risiko | Penanganan |
 |---|---|---|
-| R1 | Batas `VideoDecoder` hardware bersamaan di WebView2/Windows tidak terdokumentasi | Spike 10/20/40/60 stream, hardware vs software; bila perlu, thumbnail didecode software dan hardware disimpan untuk jendela penuh |
+| R1 | Batas `VideoDecoder` hardware bersamaan di WebView2/Windows tidak terdokumentasi | **Selesai**: 60 stream berjalan; thumbnail software, jendela penuh hardware ([spike](reports/spike-r1.md)) |
 | R2 | Restart sesi untuk ganti profil menimbulkan jeda | Tahan frame terakhir di canvas sampai keyframe sesi baru tiba; ukur jedanya |
 | R3 | Beberapa HP gagal menjalankan dua encoder atau menolak 360p | Satu sesi video per perangkat (§5.2); coba ukuran lain, lalu status `error` yang jelas |
-| R4 | tauri-specta masih RC | Versi dikunci; pemakaiannya terisolasi di `app/plugins` dan `xtask` |
+| R4 | tauri-specta masih RC | Versi dikunci; pemakaiannya terisolasi di `app/plugins` dan `gen_bindings` |
 | R5 | Sebagian HP (mis. Xiaomi) memblokir injeksi input tanpa "USB debugging (Security settings)" | Deteksi error, tampilkan panduan per merek |
 | R6 | Lisensi membundel `adb.exe`: kode adb Apache-2.0, tetapi ketentuan SDK Google membatasi redistribusi paket SDK | Hanya `adb.exe` + 2 DLL + NOTICE; **perlu tinjauan hukum sebelum rilis komersial**. Alternatif: unduh dari Google saat pertama dijalankan |
 | R7 | Path dengan spasi/titik (nama pengguna mesin ini termasuk) | Proses selalu dijalankan dengan argumen array, dan ada test khusus |
@@ -513,7 +536,7 @@ penghindaran deteksi bot/anti-spam. API script Fase 2 tidak menyediakan fungsi u
 
 ---
 
-## 10. Keputusan yang perlu dikonfirmasi
+## 10. Keputusan (K1–K6 disetujui, K7 belum dijawab)
 
 | # | Pertanyaan | Usulan |
 |---|---|---|

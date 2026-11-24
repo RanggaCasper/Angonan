@@ -95,10 +95,7 @@ impl Settings {
                 ("bitRate", v.bit_rate, 100_000, 50_000_000),
             ] {
                 if value < lo || value > hi {
-                    return Err(AppError::validation(
-                        &format!("{name}.{field}"),
-                        &format!("{lo}..{hi}"),
-                    ));
+                    return Err(AppError::validation(&format!("{name}.{field}"), &format!("{lo}..{hi}")));
                 }
             }
         }

@@ -25,7 +25,8 @@ use tauri_specta::{Builder, Event};
 use tokio::sync::broadcast::error::RecvError;
 
 /// `include_str!`-free header so generated files are recognisable and lint-free.
-const HEADER: &str = "/* eslint-disable */\n// Dibuat otomatis oleh `pnpm gen:bindings`. Jangan diubah manual.\n";
+const HEADER: &str =
+    "/* eslint-disable */\n// Dibuat otomatis oleh `pnpm gen:bindings`. Jangan diubah manual.\n";
 
 fn plugin(name: &'static str, make: fn() -> Builder<Wry>) -> TauriPlugin<Wry> {
     let builder = make();
@@ -65,7 +66,10 @@ type Export = Box<dyn Fn(&Path)>;
 pub fn bindings() -> Vec<(&'static str, Export)> {
     fn export(make: fn() -> Builder<Wry>) -> Export {
         Box::new(move |path| {
-            make().disable_serde_phases().export(Typescript::default().header(HEADER), path).expect("export bindings");
+            make()
+                .disable_serde_phases()
+                .export(Typescript::default().header(HEADER), path)
+                .expect("export bindings");
         })
     }
     let mut v: Vec<(&'static str, Export)> = vec![

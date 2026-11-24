@@ -22,9 +22,7 @@ use std::time::{Duration, Instant};
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
-type Ws = tokio_tungstenite::WebSocketStream<
-    tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
->;
+type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 struct Stack {
     adb: Arc<AdbService>,
@@ -47,13 +45,10 @@ async fn stack() -> Stack {
     let server = ScrcpyServer::new(adb.port(), Bytes::from(jar));
     let stream = StreamHub::new(server.clone(), adb.clone(), settings, bus.clone());
     let shots = tempfile::tempdir().unwrap();
-    let control =
-        ControlHub::new(server.clone(), adb.clone(), adb.port(), bus.clone(), shots.path().into());
+    let control = ControlHub::new(server.clone(), adb.clone(), adb.port(), bus.clone(), shots.path().into());
     let sync = SyncManager::new(control.clone());
-    let handlers: Vec<Arc<dyn RealtimeHandler>> = vec![
-        Arc::new(VideoHandler(stream.clone())),
-        InputHandler::new(control.clone(), sync.clone()),
-    ];
+    let handlers: Vec<Arc<dyn RealtimeHandler>> =
+        vec![Arc::new(VideoHandler(stream.clone())), InputHandler::new(control.clone(), sync.clone())];
     let rt = RealtimeServer::bind(vec!["http://test".into()], handlers).await.unwrap();
     let endpoint = rt.endpoint();
     tokio::spawn(rt.run());
@@ -136,7 +131,13 @@ impl Stack {
         let (w, h) = cur.trim().trim_start_matches("cur=").split_once('x').unwrap();
         let (x, y) = (x / w.parse::<f32>().unwrap(), y / h.parse::<f32>().unwrap());
         for phase in ["down", "up"] {
-            send(ws, &format!(r#"{{"t":"touch","id":"{id}","phase":"{phase}","pointer":0,"p":{{"x":{x},"y":{y}}}}}"#)).await;
+            send(
+                ws,
+                &format!(
+                    r#"{{"t":"touch","id":"{id}","phase":"{phase}","pointer":0,"p":{{"x":{x},"y":{y}}}}}"#
+                ),
+            )
+            .await;
             tokio::time::sleep(Duration::from_millis(60)).await;
         }
         tokio::time::sleep(Duration::from_millis(1500)).await;
@@ -169,7 +170,8 @@ async fn streams_h264_in_both_profiles() {
         let mut ws = s.dial("video").await;
         for (profile, long) in [("thumb", 360u32), ("full", 1920)] {
             let t = Instant::now();
-            send(&mut ws, &format!(r#"{{"t":"sub","id":"{}","handle":1,"profile":"{profile}"}}"#, d.id)).await;
+            send(&mut ws, &format!(r#"{{"t":"sub","id":"{}","handle":1,"profile":"{profile}"}}"#, d.id))
+                .await;
             let (mut session, mut config, mut key) = (None, false, false);
             let got = tokio::time::timeout(Duration::from_secs(30), async {
                 while let Some(Ok(m)) = ws.next().await {
@@ -199,7 +201,12 @@ async fn streams_h264_in_both_profiles() {
             assert!(got.is_ok(), "{} {profile}: no video: {:?}", d.id, s.stream.stats());
             let (w, h) = session.unwrap();
             assert!(w.max(h) <= long);
-            println!("{} API {:?} {profile}: {w}x{h}, first keyframe after {:?}", d.id, d.api_level, t.elapsed());
+            println!(
+                "{} API {:?} {profile}: {w}x{h}, first keyframe after {:?}",
+                d.id,
+                d.api_level,
+                t.elapsed()
+            );
         }
     }
 }
@@ -217,7 +224,8 @@ async fn hidden_streams_stop_the_server_on_the_device() {
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
-    let running = "cat /proc/*/cmdline 2>/dev/null | tr '\\0' ' ' | grep -o 'com.genymobile.scrcpy.[S]erver 5' | wc -l";
+    let running =
+        "cat /proc/*/cmdline 2>/dev/null | tr '\\0' ' ' | grep -o 'com.genymobile.scrcpy.[S]erver 5' | wc -l";
     assert_ne!(s.sh(&d.id, running).await.trim(), "0");
     send(&mut ws, r#"{"t":"unsub","handle":1}"#).await;
     tokio::time::sleep(Duration::from_secs(8)).await;
@@ -248,12 +256,14 @@ async fn touch_swipe_and_keys_act_on_the_device() {
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
         send(&mut ws, &touch("up", 0.3)).await;
-        let after = s.until(id, DUMP, "swipe changes the screen", |o| o.contains("<node") && o != before).await;
+        let after =
+            s.until(id, DUMP, "swipe changes the screen", |o| o.contains("<node") && o != before).await;
 
         // A tap on a row lands on that row.
-        let row = ["Display", "Accessibility", "Location", "Storage", "Battery", "Security", "Apps", "System"]
-            .into_iter()
-            .find_map(|t| find(&after, &format!("text=\"{t}\"")).map(|at| (t, at)));
+        let row =
+            ["Display", "Accessibility", "Location", "Storage", "Battery", "Security", "Apps", "System"]
+                .into_iter()
+                .find_map(|t| find(&after, &format!("text=\"{t}\"")).map(|at| (t, at)));
         let (title, at) = row.expect("a known settings row");
         s.tap(&mut ws, id, at).await;
         s.until(id, DUMP, "page opens", |o| o.contains("<node") && o != after && o.contains(title)).await;
@@ -277,7 +287,8 @@ async fn unicode_text_arrives_in_a_field() {
         if let Some(at) = find(&screen, "text=\"KEEP LOCAL\"").or(find(&screen, "text=\"Keep local\"")) {
             s.tap(&mut ws, id, at).await;
         }
-        let screen = s.until(id, DUMP, "field", |o| find(o, "class=\"android.widget.EditText\"").is_some()).await;
+        let screen =
+            s.until(id, DUMP, "field", |o| find(o, "class=\"android.widget.EditText\"").is_some()).await;
         s.tap(&mut ws, id, find(&screen, "class=\"android.widget.EditText\"").unwrap()).await;
         let api = d.api_level.unwrap();
         let text = if api >= 24 { "Halo 🙂 dunia é" } else { "Halo dunia" };

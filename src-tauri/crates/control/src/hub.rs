@@ -5,8 +5,7 @@ use crate::sync::SyncManager;
 use crate::{geometry, text};
 use angonan_core::ports::{AdbPort, DeviceDirectory, MirrorOptions, MirrorServerPort};
 use angonan_core::{
-    AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, Size,
-    VideoGeometryChanged,
+    AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, Size, VideoGeometryChanged,
 };
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -198,7 +197,11 @@ impl ControlHub {
         Ok(s)
     }
 
-    pub async fn type_text(self: &Arc<Self>, targets: Vec<DeviceId>, body: String) -> AppResult<Vec<TextResult>> {
+    pub async fn type_text(
+        self: &Arc<Self>,
+        targets: Vec<DeviceId>,
+        body: String,
+    ) -> AppResult<Vec<TextResult>> {
         text::send(self, targets, body).await
     }
 
@@ -207,7 +210,12 @@ impl ControlHub {
     }
 
     /// Navigation keys follow the same path as touches, including fan-out.
-    pub async fn key_action(self: &Arc<Self>, sync: &SyncManager, id: &DeviceId, action: KeyAction) -> AppResult<()> {
+    pub async fn key_action(
+        self: &Arc<Self>,
+        sync: &SyncManager,
+        id: &DeviceId,
+        action: KeyAction,
+    ) -> AppResult<()> {
         self.ensure(id).await?;
         sync.dispatch(id, &InputEvent::Action(action));
         Ok(())

@@ -166,8 +166,8 @@ mod tests {
                 pressure: 1.0,
             }),
             [
-                2, 0, 0x12, 0x34, 0x56, 0x78, 0x87, 0x65, 0x43, 0x21, 0, 0, 0, 0x64, 0, 0, 0, 0xc8,
-                0x04, 0x38, 0x07, 0x80, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0
+                2, 0, 0x12, 0x34, 0x56, 0x78, 0x87, 0x65, 0x43, 0x21, 0, 0, 0, 0x64, 0, 0, 0, 0xc8, 0x04,
+                0x38, 0x07, 0x80, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0
             ]
         );
     }
@@ -175,17 +175,8 @@ mod tests {
     #[test]
     fn scroll() {
         assert_eq!(
-            bytes(ControlMsg::Scroll {
-                x: 260,
-                y: 1026,
-                screen: Size::new(1080, 1920),
-                dx: 16.0,
-                dy: -16.0,
-            }),
-            [
-                3, 0, 0, 0x01, 0x04, 0, 0, 0x04, 0x02, 0x04, 0x38, 0x07, 0x80, 0x7f, 0xff, 0x80, 0,
-                0, 0, 0, 0
-            ]
+            bytes(ControlMsg::Scroll { x: 260, y: 1026, screen: Size::new(1080, 1920), dx: 16.0, dy: -16.0 }),
+            [3, 0, 0, 0x01, 0x04, 0, 0, 0x04, 0x02, 0x04, 0x38, 0x07, 0x80, 0x7f, 0xff, 0x80, 0, 0, 0, 0, 0]
         );
     }
 
@@ -194,7 +185,9 @@ mod tests {
         let mut want = vec![9, 1, 2, 3, 4, 5, 6, 7, 8, 1, 0, 0, 0, 4];
         want.extend("🙂".as_bytes());
         assert_eq!(
-            bytes(ControlMsg::SetClipboard { sequence: 0x0102030405060708, paste: true, text: "🙂".into() }),
+            bytes(ControlMsg::SetClipboard {
+                sequence: 0x0102030405060708, paste: true, text: "🙂".into()
+            }),
             want
         );
         assert_eq!(bytes(ControlMsg::BackOrScreenOn { action: ACTION_UP }), [4, 1]);

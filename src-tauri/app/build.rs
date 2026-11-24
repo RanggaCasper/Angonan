@@ -9,7 +9,20 @@ const PLUGINS: &[(&str, &[&str])] = &[
     ("control", &["key_action", "rotate", "screenshot", "type_text"]),
     ("sync", &["start", "update_targets", "stop", "state", "type_text"]),
     ("templates", &["list", "save", "remove"]),
-    ("groups", &["snapshot", "create", "rename", "remove", "reorder", "assign", "unassign", "set_alias", "set_labels"]),
+    (
+        "groups",
+        &[
+            "snapshot",
+            "create",
+            "rename",
+            "remove",
+            "reorder",
+            "assign",
+            "unassign",
+            "set_alias",
+            "set_labels",
+        ],
+    ),
 ];
 
 fn main() {

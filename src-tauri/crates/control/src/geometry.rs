@@ -6,10 +6,8 @@ use angonan_core::{AppError, AppResult, DeviceId, Size};
 
 pub async fn fetch(adb: &dyn AdbPort, id: &DeviceId) -> AppResult<Size> {
     let out = adb.shell(id, "dumpsys window displays").await?.text();
-    parse(&out).ok_or_else(|| AppError::ControlFailed {
-        id: id.clone(),
-        detail: "display size not found".into(),
-    })
+    parse(&out)
+        .ok_or_else(|| AppError::ControlFailed { id: id.clone(), detail: "display size not found".into() })
 }
 
 /// First `cur=WxH`, which belongs to the default display.

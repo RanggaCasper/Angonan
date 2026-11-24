@@ -91,19 +91,12 @@ impl FakeAdb {
         Self::start_on("127.0.0.1:0", devices, Clip::synthetic()).await
     }
 
-    pub async fn start_on(
-        addr: &str,
-        devices: impl IntoIterator<Item = FakeDevice>,
-        clip: Clip,
-    ) -> Self {
+    pub async fn start_on(addr: &str, devices: impl IntoIterator<Item = FakeDevice>, clip: Clip) -> Self {
         let listener = TcpListener::bind(addr).await.expect("bind fake adb");
         let addr = listener.local_addr().expect("addr");
         let devices = devices.into_iter().map(|d| (d.serial.clone(), d)).collect();
-        let state = Arc::new(Mutex::new(State {
-            devices,
-            recorded: HashMap::new(),
-            sockets: HashMap::new(),
-        }));
+        let state =
+            Arc::new(Mutex::new(State { devices, recorded: HashMap::new(), sockets: HashMap::new() }));
         let (changed, rx) = watch::channel(0);
         let clip = Arc::new(clip);
         let accept_state = state.clone();
@@ -142,6 +135,12 @@ impl FakeAdb {
 
     pub fn recorded(&self, serial: &str) -> Recorded {
         self.state.lock().unwrap().recorded.get(serial).cloned().unwrap_or_default()
+    }
+
+    /// Whether every device received at least this many control bytes.
+    pub fn all_received(&self, bytes: usize) -> bool {
+        let s = self.state.lock().unwrap();
+        s.devices.keys().all(|d| s.recorded.get(d).is_some_and(|r| r.control.len() >= bytes))
     }
 
     /// Waits until `check` holds for the recorded activity of `serial`.
@@ -217,17 +216,15 @@ async fn serve(
             }
         }
     }
-    if let Some(rest) = req.strip_prefix("host-serial:") {
-        if let Some(serial) = rest.strip_suffix(":features") {
-            let v2 = state.lock().unwrap().devices.get(serial).map(|d| d.shell_v2);
-            return match v2 {
-                Some(v2) => {
-                    sock.write_all(b"OKAY").await?;
-                    send_block(&mut sock, if v2 { "shell_v2,cmd" } else { "cmd" }).await
-                }
-                None => fail(&mut sock, &format!("device '{serial}' not found")).await,
-            };
-        }
+    if let Some(serial) = req.strip_prefix("host-serial:").and_then(|r| r.strip_suffix(":features")) {
+        let v2 = state.lock().unwrap().devices.get(serial).map(|d| d.shell_v2);
+        return match v2 {
+            Some(v2) => {
+                sock.write_all(b"OKAY").await?;
+                send_block(&mut sock, if v2 { "shell_v2,cmd" } else { "cmd" }).await
+            }
+            None => fail(&mut sock, &format!("device '{serial}' not found")).await,
+        };
     }
     let Some(serial) = req.strip_prefix("host:transport:").map(str::to_owned) else {
         return fail(&mut sock, "unknown host service").await;
@@ -356,11 +353,7 @@ async fn serve_device(
     fail(&mut sock, "closed").await
 }
 
-async fn serve_sync(
-    mut sock: TcpStream,
-    state: Arc<Mutex<State>>,
-    serial: String,
-) -> std::io::Result<()> {
+async fn serve_sync(mut sock: TcpStream, state: Arc<Mutex<State>>, serial: String) -> std::io::Result<()> {
     let mut path = String::new();
     let mut data = Vec::new();
     loop {
@@ -445,7 +438,10 @@ async fn serve_scrcpy(
                                 break;
                             }
                         }
-                        pts += 1_000_000 / fps.max(1) as u64;
+                        // Wall clock, so that tests can measure latency.
+                        pts = std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map_or(0, |d| d.as_micros() as u64);
                     }
                     let flags = match (p.config, p.key) {
                         (true, _) => 1u64 << 62,

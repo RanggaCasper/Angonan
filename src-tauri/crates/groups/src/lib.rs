@@ -101,8 +101,11 @@ impl GroupsService {
         }
         let mut tags: BTreeMap<String, DeviceTag> = BTreeMap::new();
         fn tag(tags: &mut BTreeMap<String, DeviceTag>, device: String) -> &mut DeviceTag {
-            tags.entry(device.clone())
-                .or_insert_with(|| DeviceTag { id: DeviceId(device), alias: None, labels: vec![] })
+            tags.entry(device.clone()).or_insert_with(|| DeviceTag {
+                id: DeviceId(device),
+                alias: None,
+                labels: vec![],
+            })
         }
         for r in self.db.query("SELECT device, alias FROM groups_alias", &[])? {
             tag(&mut tags, text(&r[0])).alias = Some(text(&r[1]));

@@ -34,12 +34,32 @@ pub enum KeyAction {
 #[serde(tag = "t", rename_all = "camelCase")]
 pub enum InputClientMsg {
     /// Prepares the session and keeps it open while this connection lives.
-    Open { id: DeviceId },
-    Touch { id: DeviceId, phase: TouchPhase, pointer: u32, p: Point01 },
-    Scroll { id: DeviceId, p: Point01, dx: f32, dy: f32 },
+    Open {
+        id: DeviceId,
+    },
+    Touch {
+        id: DeviceId,
+        phase: TouchPhase,
+        pointer: u32,
+        p: Point01,
+    },
+    Scroll {
+        id: DeviceId,
+        p: Point01,
+        dx: f32,
+        dy: f32,
+    },
     /// Android keycode and meta state.
-    Key { id: DeviceId, phase: KeyPhase, keycode: u32, meta: u32 },
-    Text { id: DeviceId, text: String },
+    Key {
+        id: DeviceId,
+        phase: KeyPhase,
+        keycode: u32,
+        meta: u32,
+    },
+    Text {
+        id: DeviceId,
+        text: String,
+    },
 }
 
 impl InputClientMsg {
