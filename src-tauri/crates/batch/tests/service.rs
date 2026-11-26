@@ -246,3 +246,54 @@ async fn refuses_impossible_jobs() {
     assert!(r.batch.start(JobSpec::Launch { package: "a b".into() }, ids(&["A"]), 4).is_err());
     assert!(r.batch.list().is_empty());
 }
+
+#[tokio::test]
+async fn sets_a_different_wallpaper_on_each_device() {
+    use angonan_batch::{WallpaperImage, WallpaperScreens};
+    let mut locked = FakeDevice::new("L");
+    locked.model = "Locked Phone".into();
+    let mut tablet = FakeDevice::new("T");
+    tablet.size = (2560, 1600);
+    let r = rig(vec![FakeDevice::new("A"), tablet, locked]).await;
+
+    let mut sizes = r.batch.screen_sizes(ids(&["A", "T", "GONE"])).await;
+    sizes.sort_by(|a, b| a.device.as_str().cmp(b.device.as_str()));
+    assert_eq!(
+        sizes.iter().map(|s| (s.device.as_str(), s.width, s.height)).collect::<Vec<_>>(),
+        [("A", 1080, 2400), ("T", 1600, 2560)]
+    );
+
+    // "iVBORw0KGgo" is the PNG signature.
+    let image = |device: &str, png: &str| WallpaperImage { device: DeviceId::new(device), png: png.into() };
+    let job = r
+        .batch
+        .start_wallpaper(
+            vec![
+                image("A", "iVBORw0KGgoAAQ=="),
+                image("T", "iVBORw0KGgoAAg=="),
+                image("L", "iVBORw0KGgoAAw=="),
+            ],
+            WallpaperScreens::Lock,
+            4,
+        )
+        .unwrap();
+    let j = r.finish(job).await;
+    assert_eq!(j.spec, JobSpec::Wallpaper { screens: WallpaperScreens::Lock });
+    assert_eq!(statuses(&j), [TaskStatus::Ok, TaskStatus::Ok, TaskStatus::Failed]);
+    assert!(j.tasks[2].error.as_ref().unwrap().to_string().contains("Permission denial"));
+    for (device, last) in [("A", 1u8), ("T", 2)] {
+        let rec = r.fake.recorded(device);
+        assert_eq!(rec.pushed["/data/local/tmp/angonan-wallpaper.png"].last(), Some(&last));
+        assert!(rec.pushed["/data/local/tmp/angonan-wallpaper.jar"].starts_with(b"PK"));
+        assert!(
+            rec.shell
+                .iter()
+                .any(|c| c.contains("id.angonan.Wallpaper /data/local/tmp/angonan-wallpaper.png 2;"))
+        );
+    }
+
+    // Pictures come only with start_wallpaper, and must be PNG.
+    assert!(r.batch.start(JobSpec::Wallpaper { screens: WallpaperScreens::Home }, ids(&["A"]), 4).is_err());
+    assert!(r.batch.start_wallpaper(vec![image("A", "/9j/4AAQ")], WallpaperScreens::Home, 4).is_err());
+    assert!(r.batch.start_wallpaper(vec![], WallpaperScreens::Home, 4).is_err());
+}

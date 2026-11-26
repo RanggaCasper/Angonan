@@ -1,8 +1,9 @@
 use crate::bundle::{self, Opened};
-use crate::{JobSpec, install};
+use crate::{JobSpec, install, wallpaper};
 use angonan_core::apps::{self, check_package};
 use angonan_core::ports::{AdbPort, DeviceDirectory, Progress};
 use angonan_core::{AppError, AppResult, DeviceId};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -46,6 +47,7 @@ pub fn validate(spec: &JobSpec) -> AppResult<()> {
             }
             Ok(())
         }
+        JobSpec::Wallpaper { .. } => Ok(()),
     }
 }
 
@@ -59,6 +61,7 @@ pub async fn run(
     directory: &dyn DeviceDirectory,
     spec: &JobSpec,
     opened: &Opened,
+    images: &HashMap<DeviceId, Vec<u8>>,
     id: &DeviceId,
     progress: Progress,
 ) -> Outcome {
@@ -98,6 +101,10 @@ pub async fn run(
             Ok(local.to_string_lossy().into_owned())
         }
         JobSpec::Shell { command } => shell(adb, id, command, SHELL_TIMEOUT).await,
+        JobSpec::Wallpaper { screens } => {
+            let png = images.get(id).ok_or_else(|| plain(AppError::validation("png", "missing")))?;
+            wallpaper::apply(adb, id, png, *screens).await
+        }
     }
 }
 

@@ -18,7 +18,7 @@ const PLUGINS: &[(&str, &[&str])] = &[
             "wireless_services",
         ],
     ),
-    ("batch", &["list", "start", "cancel"]),
+    ("batch", &["list", "start", "start_wallpaper", "screen_sizes", "cancel"]),
     (
         "automation",
         &[

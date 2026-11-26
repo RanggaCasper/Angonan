@@ -11,6 +11,10 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	list: (options?: InvokeOptions) => __TAURI_INVOKE<Job[]>("plugin:batch|list", undefined, options),
 	start: (spec: JobSpec, targets: DeviceId[], concurrency: number, options?: InvokeOptions) => __TAURI_INVOKE<Job>("plugin:batch|start", { spec, targets, concurrency }, options),
+	/**  Sets a picture per device, made by the wallpaper page. */
+	startWallpaper: (images: WallpaperImage[], screens: WallpaperScreens, concurrency: number, options?: InvokeOptions) => __TAURI_INVOKE<Job>("plugin:batch|start_wallpaper", { images, screens, concurrency }, options),
+	/**  Devices that do not answer are left out. */
+	screenSizes: (ids: DeviceId[], options?: InvokeOptions) => __TAURI_INVOKE<ScreenSize[]>("plugin:batch|screen_sizes", { ids }, options),
 	cancel: (jobId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("plugin:batch|cancel", { jobId }, options),
 };
 
@@ -42,7 +46,9 @@ export type JobSpec =
 /**  One APK, or an archive of split APKs: `.apks`, `.xapk`, `.apkm`, `.zip`. */
 { kind: "installApk"; path: string; 
 /**  Grant runtime permissions (Android 6+). */
-grant: boolean } | { kind: "uninstall"; package: string } | { kind: "launch"; package: string } | { kind: "forceStop"; package: string } | { kind: "push"; local: string; remoteDir: string } | { kind: "pull"; remote: string; localDir: string } | { kind: "shell"; command: string };
+grant: boolean } | { kind: "uninstall"; package: string } | { kind: "launch"; package: string } | { kind: "forceStop"; package: string } | { kind: "push"; local: string; remoteDir: string } | { kind: "pull"; remote: string; localDir: string } | { kind: "shell"; command: string } | 
+/**  A picture per device; started with `start_wallpaper`, which brings the pictures. */
+{ kind: "wallpaper"; screens: WallpaperScreens };
 
 export type JobState = "running" | "done" | "cancelled";
 
@@ -56,6 +62,13 @@ export type JobUpdate = {
 
 export type JobUpdated = JobUpdate;
 
+/**  Size of a screen in portrait pixels, as its wallpaper should be drawn. */
+export type ScreenSize = {
+	device: DeviceId,
+	width: number,
+	height: number,
+};
+
 export type Task = {
 	device: DeviceId,
 	status: TaskStatus,
@@ -66,6 +79,14 @@ export type Task = {
 };
 
 export type TaskStatus = "queued" | "running" | "ok" | "failed" | "cancelled";
+
+/**  One device and its picture, a PNG in base64. */
+export type WallpaperImage = {
+	device: DeviceId,
+	png: string,
+};
+
+export type WallpaperScreens = "home" | "lock" | "both";
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

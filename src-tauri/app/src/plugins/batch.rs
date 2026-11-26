@@ -1,4 +1,4 @@
-use angonan_batch::{BatchService, Job, JobSpec};
+use angonan_batch::{BatchService, Job, JobSpec, ScreenSize, WallpaperImage, WallpaperScreens};
 use angonan_core::{AppResult, DeviceId};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -29,6 +29,25 @@ async fn start(
     b.inner().start(spec, targets, concurrency)
 }
 
+/// Sets a picture per device, made by the wallpaper page.
+#[tauri::command]
+#[specta::specta]
+async fn start_wallpaper(
+    b: State<'_, Arc<BatchService>>,
+    images: Vec<WallpaperImage>,
+    screens: WallpaperScreens,
+    concurrency: u32,
+) -> AppResult<Job> {
+    b.inner().start_wallpaper(images, screens, concurrency)
+}
+
+/// Devices that do not answer are left out.
+#[tauri::command]
+#[specta::specta]
+async fn screen_sizes(b: State<'_, Arc<BatchService>>, ids: Vec<DeviceId>) -> AppResult<Vec<ScreenSize>> {
+    Ok(b.screen_sizes(ids).await)
+}
+
 #[tauri::command]
 #[specta::specta]
 fn cancel(b: State<'_, Arc<BatchService>>, job_id: u32) -> AppResult<()> {
@@ -38,6 +57,6 @@ fn cancel(b: State<'_, Arc<BatchService>>, job_id: u32) -> AppResult<()> {
 pub fn builder() -> Builder<Wry> {
     Builder::new()
         .plugin_name(NAME)
-        .commands(collect_commands![list, start, cancel])
+        .commands(collect_commands![list, start, start_wallpaper, screen_sizes, cancel])
         .events(collect_events![JobUpdated])
 }

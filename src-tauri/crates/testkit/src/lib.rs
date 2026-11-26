@@ -301,6 +301,17 @@ fn shell_reply(d: &FakeDevice, cmd: &str) -> (String, u8) {
         );
         return (format!("{mirror}{own}"), 0);
     }
+    if cmd == "wm size" {
+        let (w, h) = d.size;
+        return (format!("Physical size: {w}x{h}\n"), 0);
+    }
+    if cmd.contains("id.angonan.Wallpaper") {
+        // Some vendors take wallpaper rights from the shell.
+        if d.model == "Locked Phone" {
+            return ("error: java.lang.SecurityException: Permission denial\n".into(), 1);
+        }
+        return ("ok\n".into(), 0);
+    }
     if cmd.starts_with("ip -f inet") {
         return ("30: wlan0: <UP>\n    inet 10.0.0.7/24 scope global wlan0\n".into(), 0);
     }

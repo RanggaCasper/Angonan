@@ -4,6 +4,9 @@ mod axml;
 mod bundle;
 mod install;
 mod ops;
+mod wallpaper;
+
+pub use wallpaper::{ScreenSize, WallpaperImage, WallpaperScreens};
 
 use angonan_core::ports::{AdbPort, DeviceDirectory};
 use angonan_core::{AppError, AppResult, DeviceId, DeviceState, EventBus};
@@ -18,6 +21,9 @@ use tokio::time::Instant;
 const HISTORY: usize = 50;
 const OUTPUT_MAX: usize = 16 * 1024;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
+
+/// Pictures of a wallpaper job by device; empty for other jobs.
+type Images = HashMap<DeviceId, Vec<u8>>;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -47,6 +53,10 @@ pub enum JobSpec {
     },
     Shell {
         command: String,
+    },
+    /// A picture per device; started with `start_wallpaper`, which brings the pictures.
+    Wallpaper {
+        screens: WallpaperScreens,
     },
 }
 
@@ -130,8 +140,57 @@ impl BatchService {
     pub fn start(
         self: &Arc<Self>,
         spec: JobSpec,
+        targets: Vec<DeviceId>,
+        concurrency: u32,
+    ) -> AppResult<Job> {
+        if matches!(spec, JobSpec::Wallpaper { .. }) {
+            return Err(AppError::validation("kind", "startWallpaper"));
+        }
+        self.launch(spec, targets, concurrency, Images::new())
+    }
+
+    /// Sets a different wallpaper on each device, in the order of `images`.
+    pub fn start_wallpaper(
+        self: &Arc<Self>,
+        images: Vec<WallpaperImage>,
+        screens: WallpaperScreens,
+        concurrency: u32,
+    ) -> AppResult<Job> {
+        let mut pictures = Images::new();
+        let mut targets = Vec::with_capacity(images.len());
+        for image in &images {
+            if !pictures.contains_key(&image.device) {
+                pictures.insert(image.device.clone(), wallpaper::decode(image)?);
+                targets.push(image.device.clone());
+            }
+        }
+        self.launch(JobSpec::Wallpaper { screens }, targets, concurrency, pictures)
+    }
+
+    /// Screens of the devices that answered, in portrait.
+    pub async fn screen_sizes(&self, ids: Vec<DeviceId>) -> Vec<ScreenSize> {
+        let mut asking = tokio::task::JoinSet::new();
+        for id in ids {
+            let adb = self.adb.clone();
+            asking.spawn(async move { wallpaper::screen_size(&*adb, &id).await });
+        }
+        let mut sizes = Vec::new();
+        while let Some(r) = asking.join_next().await {
+            match r {
+                Ok(Ok(size)) => sizes.push(size),
+                Ok(Err(e)) => tracing::debug!("screen size: {e}"),
+                Err(e) => tracing::error!("screen size: {e}"),
+            }
+        }
+        sizes
+    }
+
+    fn launch(
+        self: &Arc<Self>,
+        spec: JobSpec,
         mut targets: Vec<DeviceId>,
         concurrency: u32,
+        images: Images,
     ) -> AppResult<Job> {
         ops::validate(&spec)?;
         let mut seen = std::collections::HashSet::new();
@@ -179,7 +238,7 @@ impl BatchService {
             job
         };
         self.bus.publish(JobUpdate { job_id: job.id, state: job.state, job: Some(job.clone()), task: None });
-        tokio::spawn(self.clone().run(job.clone(), concurrency as usize, cancelled));
+        tokio::spawn(self.clone().run(job.clone(), concurrency as usize, cancelled, Arc::new(images)));
         Ok(job)
     }
 
@@ -194,14 +253,26 @@ impl BatchService {
         }
     }
 
-    async fn run(self: Arc<Self>, job: Job, concurrency: usize, cancelled: watch::Receiver<bool>) {
+    async fn run(
+        self: Arc<Self>,
+        job: Job,
+        concurrency: usize,
+        cancelled: watch::Receiver<bool>,
+        images: Arc<Images>,
+    ) {
         let permits = Arc::new(Semaphore::new(concurrency));
         let spec = Arc::new(job.spec);
         let opened = Arc::new(bundle::Opened::default());
         let mut running = tokio::task::JoinSet::new();
         for task in job.tasks {
-            let (this, permits, spec, opened, mut cancelled) =
-                (self.clone(), permits.clone(), spec.clone(), opened.clone(), cancelled.clone());
+            let (this, permits, spec, opened, images, mut cancelled) = (
+                self.clone(),
+                permits.clone(),
+                spec.clone(),
+                opened.clone(),
+                images.clone(),
+                cancelled.clone(),
+            );
             running.spawn(async move {
                 let device = task.device;
                 let result = tokio::select! {
@@ -210,7 +281,7 @@ impl BatchService {
                     r = async {
                         let _permit = permits.acquire().await;
                         this.change(job.id, &device, |t| t.status = TaskStatus::Running);
-                        this.one(job.id, &spec, &opened, &device).await
+                        this.one(job.id, &spec, &opened, &images, &device).await
                     } => Some(r),
                 };
                 this.change(job.id, &device, |t| {
@@ -250,6 +321,7 @@ impl BatchService {
         job: u32,
         spec: &JobSpec,
         opened: &bundle::Opened,
+        images: &Images,
         device: &DeviceId,
     ) -> Result<String, (String, AppError)> {
         let plain = |e| (String::new(), e);
@@ -263,7 +335,7 @@ impl BatchService {
             None => return Err(plain(AppError::DeviceNotFound { id: device.clone() })),
         }
         let progress = self.progress(job, device);
-        ops::run(&self.adb, &*self.directory, spec, opened, device, progress)
+        ops::run(&self.adb, &*self.directory, spec, opened, images, device, progress)
             .await
             .map(shorten)
             .map_err(|(o, e)| (shorten(o), e))

@@ -555,6 +555,46 @@ async fn split_apps_install_on_android() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore]
+async fn wallpapers_are_set_on_android() {
+    use angonan_batch::{WallpaperImage, WallpaperScreens};
+    let s = stack().await;
+    let ids: Vec<_> = s.online().into_iter().map(|d| d.id).collect();
+    // 4×4 magenta; the phone scales it to the whole screen.
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAE0lEQVR4nGP8z/CfAQaY4Cy8HABkoAIG+eETuwAAAABJRU5ErkJggg==";
+    let images = ids.iter().map(|id| WallpaperImage { device: id.clone(), png: png.into() }).collect();
+    let job = s.batch.start_wallpaper(images, WallpaperScreens::Home, 8).unwrap();
+    let mut done = None;
+    for _ in 0..600 {
+        let j = s.batch.list().into_iter().find(|j| j.id == job.id).unwrap();
+        if j.state != JobState::Running {
+            done = Some(j);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let j = done.expect("wallpaper job did not end");
+    assert!(j.tasks.iter().all(|t| t.status == TaskStatus::Ok), "{j:?}");
+    for id in &ids {
+        let sizes = s.batch.screen_sizes(vec![id.clone()]).await;
+        assert_eq!(sizes.len(), 1, "{id}");
+        s.sh(id, "input keyevent HOME").await;
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        // Raw screencap: a header, then RGBA rows. The middle of an empty home screen.
+        let raw = s.port.exec_out(id, "screencap").await.unwrap();
+        let word = |i: usize| u32::from_le_bytes(raw[i..i + 4].try_into().unwrap()) as usize;
+        let (w, h) = (word(0), word(4));
+        let at = raw.len() - w * h * 4 + (h * 45 / 100 * w + w / 2) * 4;
+        assert_eq!(raw[at..at + 3], [255, 0, 255], "{id}");
+        assert_eq!(
+            s.sh(id, "ls /data/local/tmp | grep -c 'angonan-wallpaper.png'").await.trim(),
+            "0",
+            "{id}"
+        );
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore]
 async fn scripts_and_macros_work_on_android() {
     let s = stack().await;
     let ids: Vec<_> = s.online().into_iter().map(|d| d.id).collect();

@@ -375,10 +375,10 @@
           "markdownDescription": "Denies the start_run command without any pre-configured scope."
         },
         {
-          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-start`\n- `allow-cancel`",
+          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-start`\n- `allow-start-wallpaper`\n- `allow-screen-sizes`\n- `allow-cancel`",
           "type": "string",
           "const": "batch:default",
-          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-start`\n- `allow-cancel`"
+          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-start`\n- `allow-start-wallpaper`\n- `allow-screen-sizes`\n- `allow-cancel`"
         },
         {
           "description": "Enables the cancel command without any pre-configured scope.",
@@ -393,10 +393,22 @@
           "markdownDescription": "Enables the list command without any pre-configured scope."
         },
         {
+          "description": "Enables the screen_sizes command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:allow-screen-sizes",
+          "markdownDescription": "Enables the screen_sizes command without any pre-configured scope."
+        },
+        {
           "description": "Enables the start command without any pre-configured scope.",
           "type": "string",
           "const": "batch:allow-start",
           "markdownDescription": "Enables the start command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the start_wallpaper command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:allow-start-wallpaper",
+          "markdownDescription": "Enables the start_wallpaper command without any pre-configured scope."
         },
         {
           "description": "Denies the cancel command without any pre-configured scope.",
@@ -411,10 +423,22 @@
           "markdownDescription": "Denies the list command without any pre-configured scope."
         },
         {
+          "description": "Denies the screen_sizes command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:deny-screen-sizes",
+          "markdownDescription": "Denies the screen_sizes command without any pre-configured scope."
+        },
+        {
           "description": "Denies the start command without any pre-configured scope.",
           "type": "string",
           "const": "batch:deny-start",
           "markdownDescription": "Denies the start command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the start_wallpaper command without any pre-configured scope.",
+          "type": "string",
+          "const": "batch:deny-start-wallpaper",
+          "markdownDescription": "Denies the start_wallpaper command without any pre-configured scope."
         },
         {
           "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-key-action`\n- `allow-rotate`\n- `allow-screenshot`\n- `allow-type-text`",
