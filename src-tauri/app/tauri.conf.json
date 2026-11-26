@@ -42,6 +42,9 @@
       "../../third_party/bin/": "bin/",
       "../../THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md"
     },
-    "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } }
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installerHooks": "./windows/hooks.nsh" }
+    }
   }
 }
