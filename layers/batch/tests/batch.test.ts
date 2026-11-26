@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useBatchStore } from '../index'
 import type { Job, JobUpdate, Task } from '../generated/batch'
-import { detailOf, emptyForm, KINDS, toSpec } from '../src/form'
+import { APP_FILES, detailOf, emptyForm, KINDS, toSpec } from '../src/form'
 import { countTasks } from '../stores/batch'
 import en from '../locales/en.json'
 import id from '../locales/id.json'
@@ -68,6 +68,13 @@ describe('form', () => {
       expect(detailOf(spec!).length).toBeGreaterThan(0)
     }
     expect(toSpec({ ...emptyForm(), kind: 'launch', package: ' com.a ' })).toEqual({ kind: 'launch', package: 'com.a' })
+  })
+  it('installs archives of split APKs like a plain APK', () => {
+    for (const ext of APP_FILES) {
+      const path = `D:\app.${ext}`
+      expect(toSpec({ ...emptyForm(), path })).toEqual({ kind: 'installApk', path, grant: false })
+    }
+    expect(APP_FILES).toContain('xapk')
   })
   it('counts', () => {
     expect(countTasks([task('A', 'ok'), task('B', 'failed'), task('C', 'running'), task('D', 'cancelled')])).toEqual({ total: 4, done: 3, ok: 1, failed: 1 })

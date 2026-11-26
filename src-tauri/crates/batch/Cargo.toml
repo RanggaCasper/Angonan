@@ -9,10 +9,11 @@ publish.workspace = true
 angonan-core.workspace = true
 serde.workspace = true
 specta.workspace = true
+tempfile.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+zip.workspace = true
 
 [dev-dependencies]
 angonan-adb.workspace = true
 angonan-testkit.workspace = true
-tempfile.workspace = true

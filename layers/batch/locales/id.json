@@ -4,7 +4,7 @@
   "title": "Tugas massal",
   "task": "Jenis tugas",
   "kind": {
-    "installApk": "Pasang APK",
+    "installApk": "Pasang aplikasi",
     "uninstall": "Hapus aplikasi",
     "launch": "Buka aplikasi",
     "forceStop": "Hentikan paksa",
@@ -12,7 +12,8 @@
     "pull": "Ambil file",
     "shell": "Perintah shell"
   },
-  "apk": "File APK",
+  "apk": "File aplikasi",
+  "apkHint": "APK, APKS, XAPK, APKM, atau ZIP. Bagian yang cocok dipilih untuk tiap HP; OBB ikut dikirim.",
   "file": "File di PC",
   "choose": "Pilih…",
   "chooseFile": "Pilih file",

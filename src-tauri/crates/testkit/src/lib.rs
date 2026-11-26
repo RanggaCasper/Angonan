@@ -24,6 +24,8 @@ pub struct FakeDevice {
     pub api: u32,
     pub size: (u32, u32),
     pub shell_v2: bool,
+    /// As `ro.product.cpu.abilist` prints them.
+    pub abis: String,
     /// Accept control sockets but never read them.
     pub stuck: bool,
 }
@@ -38,6 +40,7 @@ impl FakeDevice {
             api: 34,
             size: (1080, 2400),
             shell_v2: true,
+            abis: "arm64-v8a,armeabi-v7a".into(),
             stuck: false,
         }
     }
@@ -300,6 +303,21 @@ fn shell_reply(d: &FakeDevice, cmd: &str) -> (String, u8) {
     }
     if cmd.starts_with("ip -f inet") {
         return ("30: wlan0: <UP>\n    inet 10.0.0.7/24 scope global wlan0\n".into(), 0);
+    }
+    if cmd.contains("ro.product.cpu.abilist") {
+        return (format!("{}\n{}\nPhysical density: 420\n", d.abis, d.api), 0);
+    }
+    if cmd.contains("pm install-create") {
+        return ("Success: created install session [77]\n".into(), 0);
+    }
+    if cmd.contains("pm install-write") {
+        if d.model == "Slow Phone" {
+            std::thread::sleep(Duration::from_millis(400));
+        }
+        return ("Success: streamed 1 bytes\n".into(), 0);
+    }
+    if cmd.contains("pm install-commit") && d.model == "Full Phone" {
+        return ("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]\n".into(), 1);
     }
     if cmd.contains("pm install") {
         let bad = cmd.contains("bad");

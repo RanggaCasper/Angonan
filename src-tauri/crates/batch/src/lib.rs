@@ -1,5 +1,8 @@
 //! The same task on many devices, with a concurrency limit and a result each.
 
+mod axml;
+mod bundle;
+mod install;
 mod ops;
 
 use angonan_core::ports::{AdbPort, DeviceDirectory};
@@ -19,6 +22,7 @@ const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum JobSpec {
+    /// One APK, or an archive of split APKs: `.apks`, `.xapk`, `.apkm`, `.zip`.
     InstallApk {
         path: String,
         /// Grant runtime permissions (Android 6+).
@@ -193,10 +197,11 @@ impl BatchService {
     async fn run(self: Arc<Self>, job: Job, concurrency: usize, cancelled: watch::Receiver<bool>) {
         let permits = Arc::new(Semaphore::new(concurrency));
         let spec = Arc::new(job.spec);
+        let opened = Arc::new(bundle::Opened::default());
         let mut running = tokio::task::JoinSet::new();
         for task in job.tasks {
-            let (this, permits, spec, mut cancelled) =
-                (self.clone(), permits.clone(), spec.clone(), cancelled.clone());
+            let (this, permits, spec, opened, mut cancelled) =
+                (self.clone(), permits.clone(), spec.clone(), opened.clone(), cancelled.clone());
             running.spawn(async move {
                 let device = task.device;
                 let result = tokio::select! {
@@ -205,7 +210,7 @@ impl BatchService {
                     r = async {
                         let _permit = permits.acquire().await;
                         this.change(job.id, &device, |t| t.status = TaskStatus::Running);
-                        this.one(job.id, &spec, &device).await
+                        this.one(job.id, &spec, &opened, &device).await
                     } => Some(r),
                 };
                 this.change(job.id, &device, |t| {
@@ -240,7 +245,13 @@ impl BatchService {
         self.bus.publish(JobUpdate { job_id: job.id, state, job: None, task: None });
     }
 
-    async fn one(&self, job: u32, spec: &JobSpec, device: &DeviceId) -> Result<String, (String, AppError)> {
+    async fn one(
+        &self,
+        job: u32,
+        spec: &JobSpec,
+        opened: &bundle::Opened,
+        device: &DeviceId,
+    ) -> Result<String, (String, AppError)> {
         let plain = |e| (String::new(), e);
         let state = self.directory.get(device).map(|d| d.state);
         match state {
@@ -252,7 +263,7 @@ impl BatchService {
             None => return Err(plain(AppError::DeviceNotFound { id: device.clone() })),
         }
         let progress = self.progress(job, device);
-        ops::run(&*self.adb, &*self.directory, spec, device, progress)
+        ops::run(&self.adb, &*self.directory, spec, opened, device, progress)
             .await
             .map(shorten)
             .map_err(|(o, e)| (shorten(o), e))

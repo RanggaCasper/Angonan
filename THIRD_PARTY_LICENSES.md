@@ -1215,6 +1215,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | cfg-if v1.0.5 | MIT OR Apache-2.0 |
 | chrono v0.4.45 | MIT OR Apache-2.0 |
 | const-oid v0.10.3 | Apache-2.0 OR MIT |
+| constant_time_eq v0.6.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | cookie v0.18.3 | MIT OR Apache-2.0 |
 | cpufeatures v0.2.17 | MIT OR Apache-2.0 |
 | cpufeatures v0.3.1 | MIT OR Apache-2.0 |
@@ -1400,6 +1401,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | tauri-specta v2.0.0-rc.29 | MIT |
 | tauri-specta-macros v2.0.0-rc.29 | MIT |
 | tauri-utils v2.10.4 | Apache-2.0 OR MIT |
+| tempfile v3.27.0 | MIT OR Apache-2.0 |
 | tendril v0.5.1 | MIT OR Apache-2.0 |
 | thiserror v2.0.21 | MIT OR Apache-2.0 |
 | thiserror-impl v2.0.21 | MIT OR Apache-2.0 |
@@ -1422,6 +1424,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | tracing-log v0.2.0 | MIT |
 | tracing-subscriber v0.3.23 | MIT |
 | tungstenite v0.28.0 | MIT OR Apache-2.0 |
+| typed-path v0.13.0 | MIT OR Apache-2.0 |
 | typeid v1.0.3 | MIT OR Apache-2.0 |
 | typenum v1.20.1 | MIT OR Apache-2.0 |
 | unicode-ident v1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
@@ -1461,7 +1464,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | zerocopy v0.8.64 | BSD-2-Clause OR Apache-2.0 OR MIT |
 | zerofrom v0.1.8 | Unicode-3.0 |
 | zerofrom-derive v0.1.8 | Unicode-3.0 |
+| zeroize v1.9.2 | Apache-2.0 OR MIT |
+| zeroize_derive v1.5.0 | Apache-2.0 OR MIT |
 | zerotrie v0.2.5 | Unicode-3.0 |
 | zerovec v0.11.9 | Unicode-3.0 |
 | zerovec-derive v0.11.7 | Unicode-3.0 |
+| zip v9.8.2 | MIT |
+| zlib-rs v0.6.9 | Zlib |
 | zmij v1.0.23 | MIT |

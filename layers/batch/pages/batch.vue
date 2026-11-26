@@ -4,7 +4,7 @@ import { useDevicesStore } from '#layers/devices'
 import { UiButton, UiField, UiStatus } from '#layers/ui'
 import { computed, reactive, ref } from 'vue'
 import JobCard from '../components/JobCard.vue'
-import { emptyForm, KINDS, toSpec } from '../src/form'
+import { APP_FILES, emptyForm, KINDS, toSpec } from '../src/form'
 import { useBatchStore } from '../stores/batch'
 
 const t = useT('batch')
@@ -20,7 +20,7 @@ const spec = computed(() => toSpec(form))
 const risky = computed(() => form.kind === 'uninstall' || form.kind === 'shell')
 
 async function chooseFile(): Promise<void> {
-  const file = await pickFile(t('chooseFile'), form.kind === 'installApk' ? ['apk'] : undefined)
+  const file = await pickFile(t('chooseFile'), form.kind === 'installApk' ? APP_FILES : undefined)
   if (file) form.path = file
 }
 
@@ -57,7 +57,7 @@ function selectKind(kind: (typeof KINDS)[number]): void {
       </div>
 
       <template v-if="form.kind === 'installApk' || form.kind === 'push'">
-        <UiField v-slot="{ id }" :label="form.kind === 'push' ? t('file') : t('apk')">
+        <UiField v-slot="{ id }" :label="form.kind === 'push' ? t('file') : t('apk')" :hint="form.kind === 'push' ? undefined : t('apkHint')">
           <span class="row">
             <input :id="id" v-model="form.path" class="mono" />
             <UiButton @click="chooseFile">{{ t('choose') }}</UiButton>

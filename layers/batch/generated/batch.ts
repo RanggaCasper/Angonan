@@ -38,7 +38,9 @@ export type Job = {
 	tasks: Task[],
 };
 
-export type JobSpec = { kind: "installApk"; path: string; 
+export type JobSpec = 
+/**  One APK, or an archive of split APKs: `.apks`, `.xapk`, `.apkm`, `.zip`. */
+{ kind: "installApk"; path: string; 
 /**  Grant runtime permissions (Android 6+). */
 grant: boolean } | { kind: "uninstall"; package: string } | { kind: "launch"; package: string } | { kind: "forceStop"; package: string } | { kind: "push"; local: string; remoteDir: string } | { kind: "pull"; remote: string; localDir: string } | { kind: "shell"; command: string };
 

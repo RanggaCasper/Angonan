@@ -4,7 +4,7 @@
   "title": "Batch tasks",
   "task": "Kind of task",
   "kind": {
-    "installApk": "Install APK",
+    "installApk": "Install app",
     "uninstall": "Uninstall app",
     "launch": "Open app",
     "forceStop": "Force stop",
@@ -12,7 +12,8 @@
     "pull": "Fetch file",
     "shell": "Shell command"
   },
-  "apk": "APK file",
+  "apk": "App file",
+  "apkHint": "APK, APKS, XAPK, APKM or ZIP. Each phone gets the parts that fit it; OBB files are sent too.",
   "file": "File on the PC",
   "choose": "Choose…",
   "chooseFile": "Choose file",

@@ -33,6 +33,7 @@ tokio-tungstenite = "0.28"
 tracing = "0.1"
 rand = "0.9"
 tempfile = "3"
+zip = { version = "9.8", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [profile.release]
 lto = "thin"

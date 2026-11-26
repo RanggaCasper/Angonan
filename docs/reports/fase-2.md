@@ -27,7 +27,8 @@
 
 ### Belum, atau terbatas
 
-- Ambil file hanya satu file, bukan folder. APK terpisah (split/`.apkm`) belum didukung.
+- Ambil file hanya satu file, bukan folder. `.aab` belum didukung (perlu bundletool); APK terpisah
+  (`.apks`, `.xapk`, `.apkm`, `.zip`) sudah, termasuk OBB.
 - Alamat nirkabel tidak diingat setelah HP dimulai ulang; sambungkan lagi dari dialog Nirkabel.
 - Riwayat batch dan otomasi hilang saat aplikasi ditutup (50 terakhir disimpan di memori).
 - Tidak ada jeda acak atau fitur untuk menyamarkan otomasi (sesuai batasan).

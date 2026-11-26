@@ -1,22 +1,26 @@
-use crate::JobSpec;
+use crate::bundle::{self, Opened};
+use crate::{JobSpec, install};
 use angonan_core::apps::{self, check_package};
 use angonan_core::ports::{AdbPort, DeviceDirectory, Progress};
 use angonan_core::{AppError, AppResult, DeviceId};
 use std::path::Path;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use std::time::Duration;
 
-const INSTALL_TIMEOUT: Duration = Duration::from_secs(300);
+pub const INSTALL_TIMEOUT: Duration = Duration::from_secs(300);
 const SHELL_TIMEOUT: Duration = Duration::from_secs(300);
 
-type Outcome = Result<String, (String, AppError)>;
+pub type Outcome = Result<String, (String, AppError)>;
 
 pub fn validate(spec: &JobSpec) -> AppResult<()> {
     match spec {
         JobSpec::InstallApk { path, .. } => {
             let p = Path::new(path);
-            let apk = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("apk"));
-            if apk && p.is_file() { Ok(()) } else { Err(AppError::validation("path", "*.apk")) }
+            if (bundle::is_apk(p) || bundle::is_archive(p)) && p.is_file() {
+                Ok(())
+            } else {
+                Err(AppError::validation("path", "*.apk, *.apks, *.xapk, *.apkm, *.zip"))
+            }
         }
         JobSpec::Uninstall { package } | JobSpec::Launch { package } | JobSpec::ForceStop { package } => {
             check_package(package)
@@ -51,15 +55,19 @@ fn check_remote(field: &str, p: &str) -> AppResult<()> {
 }
 
 pub async fn run(
-    adb: &dyn AdbPort,
+    port: &Arc<dyn AdbPort>,
     directory: &dyn DeviceDirectory,
     spec: &JobSpec,
+    opened: &Opened,
     id: &DeviceId,
     progress: Progress,
 ) -> Outcome {
     let plain = |e| (String::new(), e);
+    let adb = &**port;
     match spec {
-        JobSpec::InstallApk { path, grant } => install(adb, id, Path::new(path), *grant, progress).await,
+        JobSpec::InstallApk { path, grant } => {
+            install::install(port, id, Path::new(path), *grant, opened, progress).await
+        }
         JobSpec::Uninstall { package } => {
             let out = adb
                 .shell_within(id, &format!("pm uninstall {package}"), INSTALL_TIMEOUT)
@@ -104,7 +112,7 @@ async fn shell(adb: &dyn AdbPort, id: &DeviceId, command: &str, limit: Duration)
 }
 
 /// `pm` prints "Success" or "Failure [REASON]"; its exit code is not reliable before Android 7.
-fn success(out: String) -> Outcome {
+pub fn success(out: String) -> Outcome {
     if out.lines().any(|l| l.trim() == "Success") {
         return Ok(out);
     }
@@ -115,27 +123,6 @@ fn success(out: String) -> Outcome {
         .unwrap_or("no answer from pm")
         .to_owned();
     Err((out, AppError::internal(reason)))
-}
-
-async fn install(adb: &dyn AdbPort, id: &DeviceId, apk: &Path, grant: bool, progress: Progress) -> Outcome {
-    static NEXT: AtomicU32 = AtomicU32::new(1);
-    let plain = |e| (String::new(), e);
-    // The name is ours, so nothing of the local file name reaches the device shell.
-    let remote = format!(
-        "/data/local/tmp/angonan-{}-{}.apk",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    );
-    let result = async {
-        adb.push_file(id, apk, &remote, progress).await.map_err(plain)?;
-        let grant = if grant { " -g" } else { "" };
-        let command = format!("pm install -r{grant} {remote}");
-        success(adb.shell_within(id, &command, INSTALL_TIMEOUT).await.map_err(plain)?.text())
-    }
-    .await;
-    // Also after a failure; leftovers would fill the phone.
-    let _ = adb.shell(id, &format!("rm -f {remote}")).await;
-    result
 }
 
 fn safe_name(s: &str) -> String {

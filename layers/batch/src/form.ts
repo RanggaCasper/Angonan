@@ -3,6 +3,9 @@ import type { JobSpec } from '../generated/batch'
 export const KINDS = ['installApk', 'uninstall', 'launch', 'forceStop', 'push', 'pull', 'shell'] as const
 export type Kind = (typeof KINDS)[number]
 
+/** What `installApk` accepts; the same list as in the backend. */
+export const APP_FILES = ['apk', 'apks', 'xapk', 'apkm', 'zip']
+
 export interface BatchForm {
   kind: Kind
   path: string

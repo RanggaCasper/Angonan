@@ -528,6 +528,33 @@ async fn batch_jobs_work_on_android() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore]
+async fn split_apps_install_on_android() {
+    let s = stack().await;
+    let ids: Vec<_> = s.online().into_iter().map(|d| d.id).collect();
+    let package = "id.angonan.testsplit";
+    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../crates/testkit/fixtures");
+    let path = fixtures.join("testsplit.xapk").to_string_lossy().into_owned();
+    // Twice: installing over an existing app must work too.
+    for grant in [true, false] {
+        s.all_ok(JobSpec::InstallApk { path: path.clone(), grant }, &ids).await;
+    }
+    for id in &ids {
+        let abi = s.sh(id, "getprop ro.product.cpu.abi").await.trim().replace('-', "_");
+        let installed = s.sh(id, &format!("dumpsys package {package} | grep splits=")).await;
+        for split in [format!("config.{abi}"), "config.en".into(), "extra".into()] {
+            assert!(installed.contains(&split), "{id}: {split}: {installed}");
+        }
+        assert!(!installed.contains("config.armeabi_v7a"), "{id}: {installed}");
+        assert_eq!(installed.matches("hdpi").count(), 1, "{id}: {installed}");
+        let obb = format!("/sdcard/Android/obb/{package}/main.1.{package}.obb");
+        assert_eq!(s.sh(id, &format!("cat {obb} | wc -c")).await.trim(), "13000", "{id}");
+        assert_eq!(s.sh(id, "ls /data/local/tmp | grep -c 'angonan-.*apk'").await.trim(), "0", "{id}");
+    }
+    s.all_ok(JobSpec::Uninstall { package: package.into() }, &ids).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore]
 async fn scripts_and_macros_work_on_android() {
     let s = stack().await;
     let ids: Vec<_> = s.online().into_iter().map(|d| d.id).collect();

@@ -108,6 +108,79 @@ async fn installs_reports_reasons_and_cleans_up() {
     assert_eq!(statuses(&j), [TaskStatus::Ok]);
 }
 
+const SPLITS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../testkit/fixtures/testsplit.xapk");
+
+#[tokio::test]
+async fn installs_the_splits_each_phone_needs() {
+    let (mut old, mut pc, mut full) =
+        (FakeDevice::new("OLD"), FakeDevice::new("PC"), FakeDevice::new("FULL"));
+    (old.api, old.shell_v2, old.abis) = (23, false, "armeabi-v7a".into());
+    pc.abis = "riscv64".into();
+    full.model = "Full Phone".into();
+    let r = rig(vec![FakeDevice::new("A"), old, pc, full]).await;
+    let mut updates = r.bus.subscribe::<JobUpdate>();
+    let spec = JobSpec::InstallApk { path: SPLITS.into(), grant: true };
+    let j = r.run(spec, &["A", "OLD", "PC", "FULL"]).await;
+    use TaskStatus::{Failed, Ok};
+    assert_eq!(statuses(&j), [Ok, Ok, Failed, Failed], "{j:?}");
+    let output = &j.tasks[0].output;
+    for there in ["config.arm64_v8a.apk", "config.xxhdpi.apk", "config.en.apk", "feat.apk"] {
+        assert!(output.contains(there), "{there}: {output}");
+    }
+    for not in ["armeabi", "x86", "config.hdpi", "config.xhdpi"] {
+        assert!(!output.contains(not), "{not}: {output}");
+    }
+    assert!(j.tasks[1].output.contains("armeabi_v7a") && !j.tasks[1].output.contains("arm64"));
+    assert!(j.tasks[2].error.as_ref().unwrap().to_string().contains("riscv64"));
+    assert!(j.tasks[3].error.as_ref().unwrap().to_string().contains("INSUFFICIENT_STORAGE"));
+
+    for d in ["A", "OLD"] {
+        let rec = r.fake.recorded(d);
+        assert!(rec.shell.iter().any(|c| c.contains("pm install-create -r -g -S ")));
+        assert_eq!(rec.shell.iter().filter(|c| c.contains("pm install-write -S ")).count(), 5);
+        assert!(rec.shell.iter().any(|c| c.contains("pm install-commit 77")));
+        assert!(!rec.shell.iter().any(|c| c.contains("install-abandon")));
+        let obb = "/sdcard/Android/obb/id.angonan.testsplit/main.1.id.angonan.testsplit.obb";
+        assert_eq!(rec.pushed[obb].len(), 13_000);
+    }
+    let failed = r.fake.recorded("FULL");
+    assert!(failed.shell.iter().any(|c| c.starts_with("rm -f ") && c.contains("pm install-abandon 77")));
+    assert!(!failed.pushed.keys().any(|k| k.ends_with(".obb")));
+    assert!(!r.fake.recorded("PC").shell.iter().any(|c| c.contains("install-create")));
+
+    let mut best = 0;
+    while let std::result::Result::Ok(u) = updates.try_recv() {
+        best = best.max(u.task.and_then(|t| t.progress).unwrap_or(0));
+    }
+    assert_eq!(best, 100);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_cancelled_install_leaves_nothing_on_the_phone() {
+    let mut slow = FakeDevice::new("S");
+    slow.model = "Slow Phone".into();
+    let r = rig(vec![slow]).await;
+    let spec = JobSpec::InstallApk { path: SPLITS.into(), grant: false };
+    let job = r.batch.start(spec, ids(&["S"]), 1).unwrap();
+    r.fake.wait_for("S", |rec| rec.shell.iter().any(|c| c.contains("install-write"))).await;
+    r.batch.cancel(job.id).unwrap();
+    assert_eq!(r.finish(job).await.state, JobState::Cancelled);
+    let gone = |c: &String| c.starts_with("rm -f ") && c.contains("pm install-abandon 77");
+    let rec = r.fake.wait_for("S", |rec| rec.shell.iter().any(gone)).await;
+    assert!(!rec.shell.iter().any(|c| c.contains("install-commit")));
+}
+
+#[tokio::test]
+async fn reports_archives_that_cannot_be_read() {
+    let r = rig(vec![FakeDevice::new("A"), FakeDevice::new("B")]).await;
+    let path = r.file("rusak.apkm", 5000);
+    let j = r.run(JobSpec::InstallApk { path, grant: false }, &["A", "B"]).await;
+    assert_eq!(statuses(&j), [TaskStatus::Failed, TaskStatus::Failed]);
+    assert!(j.tasks[1].error.as_ref().unwrap().to_string().contains("archive"));
+    let path = r.file("app.aab", 10);
+    assert!(r.batch.start(JobSpec::InstallApk { path, grant: false }, ids(&["A"]), 1).is_err());
+}
+
 #[tokio::test]
 async fn launches_and_stops_apps() {
     let r = rig(vec![FakeDevice::new("A")]).await;
