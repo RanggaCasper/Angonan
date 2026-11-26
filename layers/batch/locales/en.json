@@ -10,7 +10,8 @@
     "forceStop": "Force stop",
     "push": "Send file",
     "pull": "Fetch file",
-    "shell": "Shell command"
+    "shell": "Shell command",
+    "wallpaper": "Wallpaper"
   },
   "apk": "App file",
   "apkHint": "APK, APKS, XAPK, APKM or ZIP. Each phone gets the parts that fit it; OBB files are sent too.",
@@ -41,5 +42,43 @@
   "progress": "Progress",
   "ok": "{n} / {total} succeeded",
   "failed": "{n} failed",
-  "status": { "queued": "Waiting", "running": "Running", "ok": "Succeeded", "failed": "Failed", "cancelled": "Cancelled" }
+  "status": { "queued": "Waiting", "running": "Running", "ok": "Succeeded", "failed": "Failed", "cancelled": "Cancelled" },
+  "wallpaper": {
+    "nav": "Wallpaper",
+    "title": "Tag wallpaper",
+    "mode": "Wallpaper content",
+    "modes": {
+      "sequence": "Sequence number",
+      "custom": "Own names"
+    },
+    "kicker": "Small text above",
+    "kickerHint": "For example Phone, Rack A, or leave it empty.",
+    "start": "Start at",
+    "digits": "Digits",
+    "orderHint": "Numbers follow the order on the Devices page.",
+    "names": "Name per phone",
+    "namesEmpty": "Select phones first; their names can be changed here.",
+    "theme": "Colours",
+    "themes": {
+      "night": "Night",
+      "chalk": "Chalk",
+      "signal": "Signal"
+    },
+    "details": "Show model, serial and Android version",
+    "shape": "Large logo shape in the background",
+    "screens": "Set on",
+    "screensHint": "Android 6 has one wallpaper for both.",
+    "screen": {
+      "both": "Home and lock screen",
+      "home": "Home screen",
+      "lock": "Lock screen"
+    },
+    "apply": "Set on {n} phones",
+    "confirm": "The old wallpaper is replaced. Click again for {n} phones",
+    "making": "Drawing pictures…",
+    "preview": "Preview",
+    "examples": "Examples. Select phones to see the real result.",
+    "example": "Example {n}",
+    "more": "{n} more phones are not shown, but get theirs too."
+  }
 }

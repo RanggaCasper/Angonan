@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BrandLogo, DeviceTile, dismissToast, showToast, UiBadge, UiButton, UiDialog, UiField, UiStatus, UiToasts, useToasts } from '../index'
+import { BRAND_MARK, BrandLogo, DeviceTile, dismissToast, showToast, UiBadge, UiButton, UiDialog, UiField, UiStatus, UiToasts, useToasts } from '../index'
 
 describe('tokens', () => {
   it('contain the brand colours', () => {
@@ -37,6 +37,13 @@ describe('DeviceTile', () => {
 describe('brand', () => {
   it('the logo has a name for screen readers', () => {
     expect(mount(BrandLogo).get('[role=img]').attributes('aria-label')).toBe('Angonan')
+  })
+  it('the mark for canvases is the mark of the SVG', () => {
+    const svg = readFileSync('layers/ui/assets/brand/mark.svg', 'utf8')
+    const { viewBox, body, dot } = BRAND_MARK
+    expect(svg).toContain(`viewBox="${viewBox.join(' ')}"`)
+    expect(svg).toContain(`d="${body}"`)
+    expect(svg).toContain(`cx="${dot.cx}" cy="${dot.cy}" r="${dot.r}"`)
   })
 })
 

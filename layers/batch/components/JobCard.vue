@@ -13,6 +13,7 @@ const devices = useDevicesStore()
 const batch = useBatchStore()
 const open = ref(false)
 const counts = computed(() => countTasks(props.job.tasks))
+const detail = computed(() => (props.job.spec.kind === 'wallpaper' ? t(`wallpaper.screen.${props.job.spec.screens}`) : detailOf(props.job.spec)))
 /** Failures first: they are what the operator has to look at. */
 const tasks = computed(() => {
   const rank: Record<Task['status'], number> = { failed: 0, running: 1, queued: 2, cancelled: 3, ok: 4 }
@@ -37,7 +38,7 @@ function reason(task: Task): string {
     <header>
       <div class="what">
         <strong>{{ t(`kind.${job.spec.kind}`) }}</strong>
-        <span class="mono muted" :title="detailOf(job.spec)">{{ detailOf(job.spec) }}</span>
+        <span class="mono muted" :title="detail">{{ detail }}</span>
       </div>
       <UiBadge v-if="counts.failed" tone="danger">{{ t('failed', { n: counts.failed }) }}</UiBadge>
       <UiBadge :tone="job.state === 'running' ? 'beacon' : 'lime'">{{ t('ok', { n: counts.ok, total: counts.total }) }}</UiBadge>

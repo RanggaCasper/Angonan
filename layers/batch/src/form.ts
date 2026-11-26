@@ -57,5 +57,7 @@ export function detailOf(spec: JobSpec): string {
       return spec.remote
     case 'shell':
       return spec.command
+    case 'wallpaper':
+      return spec.screens
   }
 }

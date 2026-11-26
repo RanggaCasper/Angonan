@@ -10,7 +10,8 @@
     "forceStop": "Hentikan paksa",
     "push": "Kirim file",
     "pull": "Ambil file",
-    "shell": "Perintah shell"
+    "shell": "Perintah shell",
+    "wallpaper": "Wallpaper"
   },
   "apk": "File aplikasi",
   "apkHint": "APK, APKS, XAPK, APKM, atau ZIP. Bagian yang cocok dipilih untuk tiap HP; OBB ikut dikirim.",
@@ -41,5 +42,43 @@
   "progress": "Kemajuan",
   "ok": "{n} / {total} berhasil",
   "failed": "{n} gagal",
-  "status": { "queued": "Menunggu", "running": "Berjalan", "ok": "Berhasil", "failed": "Gagal", "cancelled": "Dibatalkan" }
+  "status": { "queued": "Menunggu", "running": "Berjalan", "ok": "Berhasil", "failed": "Gagal", "cancelled": "Dibatalkan" },
+  "wallpaper": {
+    "nav": "Wallpaper",
+    "title": "Wallpaper penanda",
+    "mode": "Isi wallpaper",
+    "modes": {
+      "sequence": "Nomor urut",
+      "custom": "Nama sendiri"
+    },
+    "kicker": "Teks kecil di atas",
+    "kickerHint": "Misalnya HP, Rak A, atau kosongkan.",
+    "start": "Mulai dari",
+    "digits": "Jumlah digit",
+    "orderHint": "Nomor mengikuti urutan di halaman Perangkat.",
+    "names": "Nama per HP",
+    "namesEmpty": "Pilih HP dulu; namanya bisa diubah di sini.",
+    "theme": "Warna",
+    "themes": {
+      "night": "Malam",
+      "chalk": "Kapur",
+      "signal": "Sinyal"
+    },
+    "details": "Tampilkan model, serial, dan versi Android",
+    "shape": "Bentuk logo besar di latar",
+    "screens": "Pasang di",
+    "screensHint": "Android 6 hanya punya satu wallpaper untuk keduanya.",
+    "screen": {
+      "both": "Layar utama dan kunci",
+      "home": "Layar utama",
+      "lock": "Layar kunci"
+    },
+    "apply": "Pasang di {n} HP",
+    "confirm": "Wallpaper lama diganti. Klik lagi untuk {n} HP",
+    "making": "Membuat gambar…",
+    "preview": "Pratinjau",
+    "examples": "Contoh. Pilih HP untuk melihat hasil sebenarnya.",
+    "example": "Contoh {n}",
+    "more": "{n} HP lain tidak ditampilkan, tetapi ikut dipasang."
+  }
 }

@@ -1,7 +1,7 @@
 import { onTauri, reportError } from '#layers/core'
 import { defineStore } from 'pinia'
 import { computed, effectScope, shallowRef } from 'vue'
-import { commands, events, type Job, type JobSpec, type JobUpdate, type Task } from '../generated/batch'
+import { commands, events, type Job, type JobSpec, type JobUpdate, type Task, type WallpaperImage, type WallpaperScreens } from '../generated/batch'
 
 export interface JobCounts {
   total: number
@@ -66,6 +66,17 @@ export const useBatchStore = defineStore('batch', () => {
     }
   }
 
+  async function runWallpaper(images: WallpaperImage[], screens: WallpaperScreens, concurrency: number): Promise<Job | null> {
+    try {
+      const job = await commands.startWallpaper(images, screens, concurrency)
+      apply({ jobId: job.id, state: job.state, job, task: null })
+      return job
+    } catch (e) {
+      reportError(e)
+      return null
+    }
+  }
+
   async function cancel(jobId: number): Promise<void> {
     try {
       await commands.cancel(jobId)
@@ -74,5 +85,5 @@ export const useBatchStore = defineStore('batch', () => {
     }
   }
 
-  return { jobs, running, cancel, run, start }
+  return { jobs, running, cancel, run, runWallpaper, start }
 })

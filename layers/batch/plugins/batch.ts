@@ -13,6 +13,7 @@ export default defineNuxtPlugin({
     const t = useT('batch')
     const store = useBatchStore(nuxt.$pinia as Pinia)
     contribute('app.nav', 'batch', { to: '/batch', label: () => (store.running ? t('navRunning', { n: store.running }) : t('nav')) }, 20)
+    contribute('app.nav', 'wallpaper', { to: '/wallpaper', label: () => t('wallpaper.nav') }, 21)
     if (isTauri()) void store.start()
   },
 })
