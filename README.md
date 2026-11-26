@@ -10,6 +10,7 @@ Mirroring dan kontrol massal banyak HP Android dari satu PC Windows. Tanpa root.
 - Ketik serentak termasuk emoji, dengan template.
 - Grup, label, dan alias.
 - Tugas massal: APK, aplikasi, file, dan perintah shell.
+- Wallpaper penanda: nomor urut atau nama per HP dengan logo Angonan, dipasang tanpa root.
 - Otomasi: rekam/putar makro, skrip JavaScript, penjadwal.
 - Sambungan nirkabel: `adb tcpip`, pairing Android 11+, dan pencarian di LAN.
 

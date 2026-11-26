@@ -27,6 +27,7 @@ committed.
 | `pnpm test:ui` | Playwright against the real built app over WebView2 with fake phones. Needs `pnpm build` and `cargo build --release -p angonan-testkit --bin fake-adb` first |
 | `pnpm gen:bindings` | regenerate TS types from Rust. CI fails if `layers/**/generated` differs |
 | `pnpm licenses:update` | regenerate `THIRD_PARTY_LICENSES.md`. CI checks it with `--check`, so run it after changing Rust deps |
+| `node scripts/build-wallpaper-helper.mjs` | rebuild the committed `src-tauri/crates/batch/android/wallpaper.jar` after changing `Wallpaper.java` (needs JDK 11+ and `ANDROID_HOME`) |
 | `pnpm new:module <name> [--layer\|--crate]` | scaffold a module (see README for the remaining manual registration steps) |
 
 CI also runs `cargo fmt --all --check` and `cargo clippy --all-targets -- -D warnings`.
