@@ -10,7 +10,7 @@ const settings = (): Settings => ({
   performance: {
     thumb: { maxSize: 360, maxFps: 15, bitRate: 400_000 },
     full: { maxSize: 1920, maxFps: 60, bitRate: 8_000_000 },
-    maxConcurrentStarts: 8, warmSeconds: 5, decoderWorkers: 3, maxControlWindows: 4,
+    maxConcurrentStarts: 8, warmSeconds: 5, decoderWorkers: 3,
   },
 })
 

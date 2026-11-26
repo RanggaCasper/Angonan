@@ -1,8 +1,8 @@
-use angonan_core::{AppError, AppResult, DeviceId, SettingsStore};
+use angonan_core::{AppError, AppResult, DeviceId};
 use angonan_realtime::{RealtimeEndpoint, RealtimeHello};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use std::sync::Arc;
+use tauri::async_runtime::Mutex;
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, Wry};
 use tauri_specta::{Builder, collect_commands};
 
@@ -48,27 +48,23 @@ fn label(id: &DeviceId) -> String {
     format!("control-{hex}")
 }
 
+/// Windows opened at the same time would otherwise close each other.
+static OPENING: Mutex<()> = Mutex::const_new(());
+
+/// Only one control window exists: opening a device closes the window, and so the
+/// full-size video, of the one before.
 // Async: creating a window from a sync command deadlocks on Windows.
 #[tauri::command]
 #[specta::specta]
-async fn open_control_window(
-    app: AppHandle,
-    settings: State<'_, Arc<SettingsStore>>,
-    id: DeviceId,
-    title: String,
-) -> AppResult<()> {
+async fn open_control_window(app: AppHandle, id: DeviceId, title: String) -> AppResult<()> {
+    let _one = OPENING.lock().await;
     let label = label(&id);
     if let Some(w) = app.get_webview_window(&label) {
         let _ = w.unminimize();
         return w.set_focus().map_err(AppError::internal);
     }
-    let max = settings.get().performance.max_control_windows as usize;
-    let open = app.webview_windows().keys().filter(|l| l.starts_with("control-")).count();
-    if open >= max {
-        return Err(AppError::validation("maxControlWindows", &max.to_string()));
-    }
     let query: String = id.as_str().bytes().map(|b| format!("%{b:02X}")).collect();
-    WebviewWindowBuilder::new(&app, label, WebviewUrl::App(format!("control?id={query}").into()))
+    WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("control?id={query}").into()))
         .title(format!("{title} - Angonan"))
         .inner_size(460.0, 900.0)
         .min_inner_size(320.0, 420.0)
@@ -76,6 +72,15 @@ async fn open_control_window(
         .background_color(tauri::window::Color(0x0b, 0x15, 0x12, 0xff))
         .build()
         .map_err(AppError::internal)?;
+    // Afterwards, so that a failure leaves the old window in place.
+    for (l, w) in app.webview_windows() {
+        if l.starts_with("control-")
+            && l != label
+            && let Err(e) = w.destroy()
+        {
+            tracing::warn!("cannot close {l}: {e}");
+        }
+    }
     Ok(())
 }
 

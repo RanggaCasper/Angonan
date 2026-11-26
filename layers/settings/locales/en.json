@@ -19,7 +19,6 @@
     "maxConcurrentStarts": "Screens started at the same time",
     "warmSeconds": "Delay before a hidden stream stops (seconds)",
     "decoderWorkers": "Video decoder workers",
-    "maxControlWindows": "Maximum control windows",
     "port": "ADB server port",
     "adbPath": "Location of adb"
   },

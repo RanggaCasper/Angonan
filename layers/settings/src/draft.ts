@@ -11,7 +11,6 @@ export const NUMBER_FIELDS = [
   { path: ['performance', 'maxConcurrentStarts'], min: 1, max: 64, step: 1, group: 'load' },
   { path: ['performance', 'warmSeconds'], min: 0, max: 300, step: 1, group: 'load' },
   { path: ['performance', 'decoderWorkers'], min: 1, max: 8, step: 1, group: 'load' },
-  { path: ['performance', 'maxControlWindows'], min: 1, max: 16, step: 1, group: 'load' },
   { path: ['adb', 'port'], min: 1024, max: 65535, step: 1, group: 'adb' },
 ] as const
 

@@ -19,7 +19,6 @@
     "maxConcurrentStarts": "Layar yang dinyalakan bersamaan",
     "warmSeconds": "Jeda sebelum stream tersembunyi dimatikan (detik)",
     "decoderWorkers": "Pekerja decode video",
-    "maxControlWindows": "Jendela kontrol maksimum",
     "port": "Port server ADB",
     "adbPath": "Lokasi adb"
   },

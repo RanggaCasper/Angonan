@@ -10,6 +10,10 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 export const commands = {
 	getModules: (options?: InvokeOptions) => __TAURI_INVOKE<ModuleInfo[]>("plugin:shell-app|get_modules", undefined, options),
 	getRealtimeEndpoint: (options?: InvokeOptions) => __TAURI_INVOKE<RealtimeEndpoint>("plugin:shell-app|get_realtime_endpoint", undefined, options),
+	/**
+	 *  Only one control window exists: opening a device closes the window, and so the
+	 *  full-size video, of the one before.
+	 */
 	openControlWindow: (id: DeviceId, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("plugin:shell-app|open_control_window", { id, title }, options),
 	closeControlWindow: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<null>("plugin:shell-app|close_control_window", { id }, options),
 };

@@ -42,7 +42,6 @@ export type PerformanceSettings = {
 	/**  How long a hidden stream stays warm before its server is stopped. */
 	warmSeconds: number,
 	decoderWorkers: number,
-	maxControlWindows: number,
 };
 
 export type Settings = {

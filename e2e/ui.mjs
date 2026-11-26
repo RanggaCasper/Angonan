@@ -233,6 +233,34 @@ try {
     await page.screenshot({ path: path.join(out, '8-batch.png') })
   })
 
+  await step('opening another phone closes the control window before it', async () => {
+    await page.getByRole('link', { name: 'Perangkat' }).click()
+    const windows = () => ctx.pages().filter((p) => p.url().includes('/control'))
+    // Not the first two: other steps close theirs through DevTools, which Tauri does not notice.
+    const screens = page.locator('article.tile:has(canvas) .screen')
+    const [a, b, c] = [2, 3, 4].map((i) => screens.nth(i))
+    const [first] = await Promise.all([ctx.waitForEvent('page'), a.click()])
+    await first.locator('canvas').waitFor()
+    const closed = first.waitForEvent('close')
+    const [second] = await Promise.all([ctx.waitForEvent('page'), b.click()])
+    await closed
+    await second.locator('canvas').waitFor()
+    assert.deepEqual(windows(), [second])
+    // Two at once: one of them stays.
+    const gone = second.waitForEvent('close')
+    await a.evaluate((e) => e.click())
+    await c.evaluate((e) => e.click())
+    await gone
+    await page.waitForTimeout(2500)
+    assert.equal(windows().length, 1)
+    // The same phone again only brings its window to the front.
+    await c.evaluate((e) => e.click())
+    await page.waitForTimeout(800)
+    assert.equal(windows().length, 1)
+    await windows()[0].locator('canvas').waitFor()
+    await windows()[0].close()
+  })
+
   await step('records a macro in the control window and replays it on others', async () => {
     await page.getByRole('link', { name: 'Perangkat' }).click()
     const tile = page.locator('article.tile').nth(1)

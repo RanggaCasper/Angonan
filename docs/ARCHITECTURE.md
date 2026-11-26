@@ -542,7 +542,7 @@ penghindaran deteksi bot/anti-spam. API script Fase 2 tidak menyediakan fungsi u
 |---|---|---|
 | K1 | Tambah crate `groups` dan `templates` (di luar daftar spesifikasi)? | Ya. Tanpanya, logika ini terpaksa masuk `storage` atau `app`, melanggar aturan 1 |
 | K2 | `devices` (FE) serta `adb`, `storage` (BE) selalu aktif, sebagai pengecualian aturan 4? | Ya |
-| K3 | Jendela kontrol penuh = jendela native terpisah per HP? | Ya, maksimum 4 bersamaan (bisa diatur); tiap jendela WebView2 memakan RAM |
+| K3 | Jendela kontrol penuh = jendela native terpisah per HP? | Ya, satu saja: membuka HP lain menutup jendela sebelumnya; tiap jendela WebView2 memakan RAM |
 | K4 | `adb.exe` dibundel atau diunduh saat pertama jalan? | Dibundel sesuai spesifikasi, dengan catatan R6 |
 | K5 | TypeScript 6.0.3 dan tauri-specta RC? | Ya |
 | K6 | CI di GitHub Actions, paket manager pnpm? | Ya |

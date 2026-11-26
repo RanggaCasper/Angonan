@@ -37,7 +37,6 @@ pub struct PerformanceSettings {
     /// How long a hidden stream stays warm before its server is stopped.
     pub warm_seconds: u32,
     pub decoder_workers: u32,
-    pub max_control_windows: u32,
 }
 
 impl Default for PerformanceSettings {
@@ -48,7 +47,6 @@ impl Default for PerformanceSettings {
             max_concurrent_starts: 8,
             warm_seconds: 5,
             decoder_workers: 3,
-            max_control_windows: 4,
         }
     }
 }
@@ -103,7 +101,6 @@ impl Settings {
             ("maxConcurrentStarts", p.max_concurrent_starts, 1, 64),
             ("warmSeconds", p.warm_seconds, 0, 300),
             ("decoderWorkers", p.decoder_workers, 1, 8),
-            ("maxControlWindows", p.max_control_windows, 1, 16),
         ] {
             if v < lo || v > hi {
                 return Err(AppError::validation(name, &format!("{lo}..{hi}")));
