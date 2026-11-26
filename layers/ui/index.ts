@@ -1,3 +1,4 @@
+export { default as BrandLogo } from './components/BrandLogo.vue'
 export { default as UiButton } from './components/UiButton.vue'
 export { default as UiBadge } from './components/UiBadge.vue'
 export { default as UiDialog } from './components/UiDialog.vue'
