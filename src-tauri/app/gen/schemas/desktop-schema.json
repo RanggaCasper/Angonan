@@ -2535,16 +2535,22 @@
           "markdownDescription": "Denies the unminimize command without any pre-configured scope."
         },
         {
-          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-adb-status`\n- `allow-restart-adb`\n- `allow-wireless-enable`\n- `allow-wireless-connect`\n- `allow-wireless-disconnect`\n- `allow-wireless-pair`\n- `allow-wireless-services`",
+          "description": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-health`\n- `allow-adb-status`\n- `allow-restart-adb`\n- `allow-wireless-enable`\n- `allow-wireless-connect`\n- `allow-wireless-disconnect`\n- `allow-wireless-pair`\n- `allow-wireless-services`",
           "type": "string",
           "const": "devices:default",
-          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-adb-status`\n- `allow-restart-adb`\n- `allow-wireless-enable`\n- `allow-wireless-connect`\n- `allow-wireless-disconnect`\n- `allow-wireless-pair`\n- `allow-wireless-services`"
+          "markdownDescription": "Default plugin permissions.\n#### This default permission set includes:\n\n- `allow-list`\n- `allow-refresh`\n- `allow-health`\n- `allow-adb-status`\n- `allow-restart-adb`\n- `allow-wireless-enable`\n- `allow-wireless-connect`\n- `allow-wireless-disconnect`\n- `allow-wireless-pair`\n- `allow-wireless-services`"
         },
         {
           "description": "Enables the adb_status command without any pre-configured scope.",
           "type": "string",
           "const": "devices:allow-adb-status",
           "markdownDescription": "Enables the adb_status command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the health command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:allow-health",
+          "markdownDescription": "Enables the health command without any pre-configured scope."
         },
         {
           "description": "Enables the list command without any pre-configured scope.",
@@ -2599,6 +2605,12 @@
           "type": "string",
           "const": "devices:deny-adb-status",
           "markdownDescription": "Denies the adb_status command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the health command without any pre-configured scope.",
+          "type": "string",
+          "const": "devices:deny-health",
+          "markdownDescription": "Denies the health command without any pre-configured scope."
         },
         {
           "description": "Denies the list command without any pre-configured scope.",

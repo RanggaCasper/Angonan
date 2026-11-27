@@ -13,9 +13,13 @@ const props = defineProps<{
   detailLabel: string
   meta?: string
   openable?: boolean
+  /** Display-only rotation of the media, in degrees. */
+  rotation?: number
+  /** Shows a rotate button when given. */
+  rotateLabel?: string
 }>()
 export type PickMode = 'only' | 'toggle' | 'range' | 'addRange'
-const emit = defineEmits<{ open: []; pick: [mode: PickMode]; details: [] }>()
+const emit = defineEmits<{ open: []; pick: [mode: PickMode]; details: []; rotate: [] }>()
 
 /** As in a file manager: click picks one, Ctrl adds or removes, Shift picks a range. */
 function pick(event: MouseEvent): void {
@@ -35,6 +39,17 @@ function open(): void {
     <header>
       <span class="check" aria-hidden="true" />
       <span class="name">{{ name }}</span>
+      <button
+        v-if="rotateLabel"
+        type="button"
+        class="more"
+        :aria-label="rotateLabel"
+        :title="rotateLabel"
+        @click.stop="emit('rotate')"
+        @dblclick.stop
+      >
+        ⟳
+      </button>
       <button type="button" class="more" :aria-label="detailLabel" :title="detailLabel" @click.stop="emit('details')" @dblclick.stop>⋯</button>
     </header>
     <!-- Keys do not click: Enter opens, Space adds or removes, as Ctrl+click. -->
@@ -47,7 +62,9 @@ function open(): void {
       @keydown.enter.prevent="open"
       @keydown.space.prevent="emit('pick', 'toggle')"
     >
-      <slot name="media" />
+      <span class="media" :class="{ quarter: rotation === 90 || rotation === 270 }" :style="rotation ? { '--turn': `${rotation}deg` } : undefined">
+        <slot name="media" />
+      </span>
       <span class="badges"><slot name="badges" /></span>
     </button>
     <footer>
@@ -60,6 +77,7 @@ function open(): void {
 
 <style scoped>
 .tile {
+  container: tile / inline-size;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -135,6 +153,21 @@ header {
   border: 0;
   background: #060c0a;
   cursor: inherit;
+  container-type: size;
+  overflow: hidden;
+}
+.media {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+}
+/* A quarter turn swaps the sides, so the turned box still fills the screen. */
+.media.quarter {
+  width: 100cqh;
+  height: 100cqw;
 }
 .screen:focus-visible {
   outline-offset: -2px;
@@ -159,6 +192,7 @@ footer {
 .meta {
   font-size: 12px;
   color: var(--text-2);
+  white-space: nowrap;
 }
 .serial {
   grid-column: 1 / -1;
@@ -167,5 +201,31 @@ footer {
   white-space: nowrap;
   color: var(--text-2);
   font-size: 10.5px;
+}
+/* Small tiles: smaller text, and status and meta on their own lines so nothing wraps. */
+@container tile (max-width: 170px) {
+  header {
+    gap: 5px;
+    padding-left: 7px;
+  }
+  .name {
+    font-size: 12px;
+  }
+  .more {
+    width: 20px;
+  }
+  footer {
+    grid-template-columns: 1fr;
+    padding: 4px 7px 5px;
+  }
+  footer :deep(.status) {
+    font-size: 10.5px;
+  }
+  .meta {
+    font-size: 10px;
+  }
+  .serial {
+    font-size: 9px;
+  }
 }
 </style>

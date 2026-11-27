@@ -1,4 +1,5 @@
 use crate::client::AdbClient;
+use crate::health::{self, DeviceHealth};
 use crate::props::{self, Props};
 use crate::wire::{self, Entry};
 use crate::wireless::{self, WirelessService};
@@ -15,6 +16,7 @@ use tokio::sync::{Notify, Semaphore};
 
 const MIN_API: u32 = 23;
 const BATTERY_INTERVAL: Duration = Duration::from_secs(60);
+const HEALTH_TIMEOUT: Duration = Duration::from_secs(5);
 const RETRY_MAX: Duration = Duration::from_secs(5);
 const PARALLEL_PROBES: usize = 16;
 
@@ -121,6 +123,12 @@ impl AdbService {
             self.apply_props(id, props::parse(&out.text()));
         }
         self.get(id).ok_or_else(|| AppError::DeviceNotFound { id: id.clone() })
+    }
+
+    /// Temperatures and battery current, read on demand. Nothing polls this in the background.
+    pub async fn health(&self, id: &DeviceId) -> AppResult<DeviceHealth> {
+        let out = self.client.shell_within(id, health::HEALTH_COMMAND, HEALTH_TIMEOUT).await?;
+        Ok(health::parse(&out.text()))
     }
 
     /// Runs forever: connects, tracks, reconnects with backoff.

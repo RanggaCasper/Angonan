@@ -5,6 +5,7 @@
   "pickHint": "Click: select · Ctrl+click: add or remove · Shift+click: range · Double-click: open",
   "selectAll": "Select all",
   "clear": "Clear ({n})",
+  "rotate": "Rotate view (the phone is not rotated)",
   "tileSize": "Tile size",
   "online": "{n} / {total} online",
   "close": "Close",
@@ -41,6 +42,23 @@
     "transport": "Connection",
     "refresh": "Reload data",
     "gone": "This device has been unplugged."
+  },
+  "health": {
+    "batteryTemp": "Battery temperature",
+    "cpuTemp": "CPU temperature",
+    "gpuTemp": "GPU temperature",
+    "current": "Battery current",
+    "in": "in",
+    "out": "out",
+    "voltage": "Voltage",
+    "charger": {
+      "ac": "AC charger",
+      "usb": "USB",
+      "wireless": "wireless",
+      "dock": "dock"
+    },
+    "failed": "Could not read sensors, retrying…",
+    "offline": "Sensor data is only available while the phone is online."
   },
   "empty": {
     "title": "No phone connected yet",

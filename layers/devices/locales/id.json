@@ -5,6 +5,7 @@
   "pickHint": "Klik: pilih · Ctrl+klik: tambah atau lepas · Shift+klik: rentang · Klik dua kali: buka",
   "selectAll": "Pilih semua",
   "clear": "Batal pilih ({n})",
+  "rotate": "Putar tampilan (HP tidak ikut berputar)",
   "tileSize": "Ukuran ubin",
   "online": "{n} / {total} online",
   "close": "Tutup",
@@ -41,6 +42,23 @@
     "transport": "Koneksi",
     "refresh": "Muat ulang data",
     "gone": "Perangkat ini sudah terlepas."
+  },
+  "health": {
+    "batteryTemp": "Suhu baterai",
+    "cpuTemp": "Suhu CPU",
+    "gpuTemp": "Suhu GPU",
+    "current": "Arus baterai",
+    "in": "masuk",
+    "out": "keluar",
+    "voltage": "Tegangan",
+    "charger": {
+      "ac": "charger AC",
+      "usb": "USB",
+      "wireless": "nirkabel",
+      "dock": "dock"
+    },
+    "failed": "Gagal membaca sensor, mencoba lagi…",
+    "offline": "Data sensor hanya tersedia saat HP online."
   },
   "empty": {
     "title": "Belum ada HP yang tersambung",

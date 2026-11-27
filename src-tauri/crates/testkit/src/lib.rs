@@ -286,7 +286,7 @@ fn shell_reply(d: &FakeDevice, cmd: &str) -> (String, u8) {
     if cmd.contains("ro.product.model") {
         return (
             format!(
-                "{}\nFakeCorp\n{}\n{}\nCurrent Battery Service state:\n  USB powered: true\n  status: 2\n  level: 77\n",
+                "{}\nFakeCorp\n{}\n{}\nCurrent Battery Service state:\n  USB powered: true\n  status: 2\n  level: 77\n  temperature: 305\n",
                 d.model, d.android, d.api
             ),
             0,

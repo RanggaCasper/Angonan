@@ -60,6 +60,7 @@ function metaOf(device: Device): string {
   const parts = []
   if (device.androidVersion) parts.push(`A${device.androidVersion}`)
   if (device.battery) parts.push(`${device.battery.charging ? '⚡' : ''}${device.battery.level}%`)
+  if (device.battery?.temperature != null) parts.push(`${Math.round(device.battery.temperature / 10)}°C`)
   return parts.join(' · ')
 }
 </script>
@@ -84,9 +85,12 @@ function metaOf(device: Device): string {
             :hint="t('pickHint')"
             :detail-label="t('details.open', { name: store.nameOf(device.id) })"
             :openable="device.state === 'online' && media.length > 0"
+            :rotation="store.rotation[device.id] ?? 0"
+            :rotate-label="device.state === 'online' && media.length > 0 ? t('rotate') : undefined"
             @open="open(device)"
             @pick="store.pick(device.id, $event)"
             @details="details('details', device.id)"
+            @rotate="store.rotate(device.id)"
           >
             <template #media>
               <SlotOutlet v-if="device.state === 'online'" :id="device.id" name="devices.tile.media" :device="device" />

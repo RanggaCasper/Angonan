@@ -1,4 +1,4 @@
-use angonan_adb::{AdbService, WirelessService};
+use angonan_adb::{AdbService, DeviceHealth, WirelessService};
 use angonan_core::{AdbStatus, AppResult, Device, DeviceId, DeviceSnapshot};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -24,6 +24,12 @@ fn list(adb: State<'_, Arc<AdbService>>) -> DeviceSnapshot {
 #[specta::specta]
 async fn refresh(adb: State<'_, Arc<AdbService>>, id: DeviceId) -> AppResult<Device> {
     adb.inner().refresh(&id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn health(adb: State<'_, Arc<AdbService>>, id: DeviceId) -> AppResult<DeviceHealth> {
+    adb.health(&id).await
 }
 
 #[tauri::command]
@@ -74,6 +80,7 @@ pub fn builder() -> Builder<Wry> {
         .commands(collect_commands![
             list,
             refresh,
+            health,
             adb_status,
             restart_adb,
             wireless_enable,

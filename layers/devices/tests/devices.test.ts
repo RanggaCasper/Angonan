@@ -110,6 +110,19 @@ describe('devices store', () => {
     expect(s.selection).toEqual(['B', 'C'])
   })
 
+  it('rotates the view a quarter at a time and remembers it', async () => {
+    const s = await started([device('A')])
+    expect(s.rotation.A).toBeUndefined()
+    for (const turn of [90, 180, 270]) {
+      s.rotate('A')
+      expect(s.rotation.A).toBe(turn)
+    }
+    expect(JSON.parse(localStorage.getItem('devices.rotation') ?? '')).toEqual({ A: 270 })
+    s.rotate('A')
+    expect(s.rotation.A).toBeUndefined()
+    expect(localStorage.getItem('devices.rotation')).toBe('{}')
+  })
+
   it('select all takes visible online devices only', async () => {
     const s = await started([device('A'), device('B', { state: 'offline' }), device('C')])
     s.search = 'model c'

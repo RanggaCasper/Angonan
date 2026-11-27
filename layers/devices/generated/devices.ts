@@ -11,6 +11,7 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	list: (options?: InvokeOptions) => __TAURI_INVOKE<DeviceSnapshot>("plugin:devices|list", undefined, options),
 	refresh: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<Device>("plugin:devices|refresh", { id }, options),
+	health: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<DeviceHealth>("plugin:devices|health", { id }, options),
 	adbStatus: (options?: InvokeOptions) => __TAURI_INVOKE<AdbStatus>("plugin:devices|adb_status", undefined, options),
 	restartAdb: (options?: InvokeOptions) => __TAURI_INVOKE<AdbStatus>("plugin:devices|restart_adb", undefined, options),
 	wirelessEnable: (id: DeviceId, options?: InvokeOptions) => __TAURI_INVOKE<string>("plugin:devices|wireless_enable", { id }, options),
@@ -45,7 +46,11 @@ export type AppError = { code: "deviceNotFound"; id: DeviceId } | { code: "devic
 export type Battery = {
 	level: number,
 	charging: boolean,
+	/**  Tenths of a degree Celsius, as `dumpsys battery` reports it. */
+	temperature: number | null,
 };
+
+export type Charger = "ac" | "usb" | "wireless" | "dock";
 
 export type Device = {
 	id: DeviceId,
@@ -56,6 +61,20 @@ export type Device = {
 	battery: Battery | null,
 	state: DeviceState,
 	transport: Transport,
+};
+
+/**  A live reading. `None` means the phone does not expose that value to adb. */
+export type DeviceHealth = {
+	batteryTempC: number | null,
+	/**  Hottest CPU sensor. */
+	cpuTempC: number | null,
+	/**  Hottest GPU sensor. */
+	gpuTempC: number | null,
+	/**  Battery current in mA: positive flows into the battery, negative out of it. */
+	currentMa: number | null,
+	voltageMv: number | null,
+	charging: boolean,
+	charger: Charger | null,
 };
 
 /**  ADB serial. */

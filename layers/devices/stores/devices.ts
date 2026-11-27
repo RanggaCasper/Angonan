@@ -4,6 +4,19 @@ import { computed, effectScope, ref, shallowRef } from 'vue'
 import { commands, events, type AdbStatus, type Device, type DevicesChanged, type DeviceSnapshot } from '../generated/devices'
 import { filters, nameSource } from '../src/registry'
 
+export type Rotation = 0 | 90 | 180 | 270
+const ROTATION_KEY = 'devices.rotation'
+
+function loadRotation(): Record<string, Rotation> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(ROTATION_KEY) ?? '{}')
+    if (!raw || typeof raw !== 'object') return {}
+    return Object.fromEntries(Object.entries(raw).filter(([, v]) => v === 90 || v === 180 || v === 270)) as Record<string, Rotation>
+  } catch {
+    return {}
+  }
+}
+
 export const useDevicesStore = defineStore('devices', () => {
   const byId = shallowRef<ReadonlyMap<string, Device>>(new Map())
   const selection = ref<string[]>([])
@@ -14,6 +27,8 @@ export const useDevicesStore = defineStore('devices', () => {
   /** The selection before the last plain click, so that a double click can take it back. */
   let undo: { id: string; at: number; selection: string[]; anchor: string | null } | null = null
   let started = false
+  /** Display-only rotation per device, in degrees. The phone itself is not rotated. */
+  const rotation = ref<Record<string, Rotation>>(loadRotation())
 
   function nameOf(id: string): string {
     return nameSource.value(id) ?? byId.value.get(id)?.model ?? id
@@ -119,6 +134,18 @@ export const useDevicesStore = defineStore('devices', () => {
     undo = null
   }
 
+  function rotate(id: string): void {
+    const next = (((rotation.value[id] ?? 0) + 90) % 360) as Rotation
+    const rest = { ...rotation.value }
+    delete rest[id]
+    rotation.value = next ? { ...rest, [id]: next } : rest
+    try {
+      localStorage.setItem(ROTATION_KEY, JSON.stringify(rotation.value))
+    } catch {
+      // Not saved; it still applies until the app closes.
+    }
+  }
+
   function select(ids: string[]): void {
     selection.value = [...new Set(ids)].filter((id) => byId.value.has(id))
   }
@@ -149,7 +176,7 @@ export const useDevicesStore = defineStore('devices', () => {
   }
 
   return {
-    adb, all, byId, onlineCount, ready, search, selected, selectedOnline, selection, visible,
-    clearSelection, keepSelectionOnOpen, nameOf, pick, refresh, restartAdb, select, selectVisible, start, toggle,
+    adb, all, byId, onlineCount, ready, rotation, search, selected, selectedOnline, selection, visible,
+    clearSelection, keepSelectionOnOpen, nameOf, pick, refresh, restartAdb, rotate, select, selectVisible, start, toggle,
   }
 })

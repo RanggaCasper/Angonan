@@ -79,6 +79,8 @@ pub enum Transport {
 pub struct Battery {
     pub level: u8,
     pub charging: bool,
+    /// Tenths of a degree Celsius, as `dumpsys battery` reports it.
+    pub temperature: Option<i16>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]

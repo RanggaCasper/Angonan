@@ -25,13 +25,15 @@ fn parse_battery(output: &str) -> Option<Battery> {
     let field = |name: &str| {
         output.lines().find_map(|l| {
             let (k, v) = l.trim().split_once(':')?;
-            (k == name).then(|| v.trim().parse::<u32>().ok()).flatten()
+            (k == name).then(|| v.trim().parse::<i64>().ok()).flatten()
         })
     };
-    let level = field("level")?.min(100) as u8;
+    let level = field("level")?.clamp(0, 100) as u8;
     // BatteryManager: 2 = charging, 5 = full.
     let charging = matches!(field("status"), Some(2 | 5));
-    Some(Battery { level, charging })
+    // Zero is what phones without a sensor report.
+    let temperature = field("temperature").filter(|t| *t != 0 && (-300..=1500).contains(t)).map(|t| t as i16);
+    Some(Battery { level, charging, temperature })
 }
 
 pub fn transport_of(id: &DeviceId) -> Transport {
@@ -51,7 +53,7 @@ mod tests {
 
     #[test]
     fn parses_props_and_battery() {
-        let out = "SM-A525F\r\nsamsung\r\n6.0.1\r\n23\r\nCurrent Battery Service state:\r\n  AC powered: false\r\n  Max charging current: 0\r\n  status: 5\r\n  health: 2\r\n  level: 100\r\n  scale: 100\r\n";
+        let out = "SM-A525F\r\nsamsung\r\n6.0.1\r\n23\r\nCurrent Battery Service state:\r\n  AC powered: false\r\n  Max charging current: 0\r\n  status: 5\r\n  health: 2\r\n  level: 100\r\n  scale: 100\r\n  temperature: 287\r\n";
         assert_eq!(
             parse(out),
             Props {
@@ -59,7 +61,7 @@ mod tests {
                 manufacturer: Some("samsung".into()),
                 android_version: Some("6.0.1".into()),
                 api_level: Some(23),
-                battery: Some(Battery { level: 100, charging: true }),
+                battery: Some(Battery { level: 100, charging: true, temperature: Some(287) }),
             }
         );
     }

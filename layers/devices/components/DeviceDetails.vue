@@ -3,6 +3,7 @@ import { SlotOutlet, useT } from '#layers/core'
 import { UiButton, UiDialog, UiStatus } from '#layers/ui'
 import { computed } from 'vue'
 import { stateTone } from '../src/state'
+import DeviceHealth from './DeviceHealth.vue'
 import { useDevicesStore } from '../stores/devices'
 
 const props = defineProps<{ id: string }>()
@@ -27,6 +28,7 @@ const device = computed(() => store.byId.get(props.id))
       <dd class="num">{{ device.battery ? `${device.battery.level}%` : t('unknown') }} <span v-if="device.battery?.charging" class="muted">{{ t('details.charging') }}</span></dd>
       <dt>{{ t('details.transport') }}</dt>
       <dd>{{ t(`transport.${device.transport}`) }}</dd>
+      <DeviceHealth :id="id" :online="device.state === 'online'" />
     </dl>
     <p v-else class="muted">{{ t('details.gone') }}</p>
     <SlotOutlet :id="id" name="devices.details" />

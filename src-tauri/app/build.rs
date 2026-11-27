@@ -9,6 +9,7 @@ const PLUGINS: &[(&str, &[&str])] = &[
         &[
             "list",
             "refresh",
+            "health",
             "adb_status",
             "restart_adb",
             "wireless_enable",
