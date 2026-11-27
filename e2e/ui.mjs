@@ -131,13 +131,18 @@ try {
     await page.getByRole('searchbox').fill('')
   })
 
-  await step('selects with checkbox, Ctrl and Shift', async () => {
+  await step('selects with a click, Ctrl and Shift', async () => {
     const tiles = page.locator('article.tile')
-    await tiles.nth(0).locator('input').click()
+    await tiles.nth(2).locator('.name').click()
+    assert.equal(await count('article.tile.selected'), 1)
+    await tiles.nth(0).locator('.screen').click()
+    await page.waitForTimeout(500)
     await tiles.nth(3).locator('.screen').click({ modifiers: ['Shift'] })
     assert.equal(await count('article.tile.selected'), 4)
     await tiles.nth(1).locator('.screen').click({ modifiers: ['Control'] })
     assert.equal(await count('article.tile.selected'), 3)
+    // The mark follows at once, with no click on it.
+    assert.equal(await tiles.nth(1).locator('.screen').getAttribute('aria-pressed'), 'false')
     const outline = await tiles.nth(0).evaluate((e) => getComputedStyle(e).outline)
     assert.match(outline, /rgb\(182, 240, 60\).*2px/)
   })
@@ -168,7 +173,7 @@ try {
   await step('opens the control window of the master', async () => {
     const [popup] = await Promise.all([
       ctx.waitForEvent('page', { timeout: 15000 }),
-      page.locator('article.tile').first().locator('.screen').click(),
+      page.locator('article.tile').first().locator('.screen').dblclick(),
     ])
     control = popup
     control.setDefaultTimeout(15000)
@@ -239,22 +244,23 @@ try {
     // Not the first two: other steps close theirs through DevTools, which Tauri does not notice.
     const screens = page.locator('article.tile:has(canvas) .screen')
     const [a, b, c] = [2, 3, 4].map((i) => screens.nth(i))
-    const [first] = await Promise.all([ctx.waitForEvent('page'), a.click()])
+    const dbl = (e) => e.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    const [first] = await Promise.all([ctx.waitForEvent('page'), a.dblclick()])
     await first.locator('canvas').waitFor()
     const closed = first.waitForEvent('close')
-    const [second] = await Promise.all([ctx.waitForEvent('page'), b.click()])
+    const [second] = await Promise.all([ctx.waitForEvent('page'), b.dblclick()])
     await closed
     await second.locator('canvas').waitFor()
     assert.deepEqual(windows(), [second])
     // Two at once: one of them stays.
     const gone = second.waitForEvent('close')
-    await a.evaluate((e) => e.click())
-    await c.evaluate((e) => e.click())
+    await a.evaluate(dbl)
+    await c.evaluate(dbl)
     await gone
     await page.waitForTimeout(2500)
     assert.equal(windows().length, 1)
     // The same phone again only brings its window to the front.
-    await c.evaluate((e) => e.click())
+    await c.evaluate(dbl)
     await page.waitForTimeout(800)
     assert.equal(windows().length, 1)
     await windows()[0].locator('canvas').waitFor()
@@ -264,7 +270,7 @@ try {
   await step('records a macro in the control window and replays it on others', async () => {
     await page.getByRole('link', { name: 'Perangkat' }).click()
     const tile = page.locator('article.tile').nth(1)
-    const [win] = await Promise.all([ctx.waitForEvent('page'), tile.locator('.screen').click()])
+    const [win] = await Promise.all([ctx.waitForEvent('page'), tile.locator('.screen').dblclick()])
     win.setDefaultTimeout(15000)
     await win.locator('canvas').waitFor()
     await win.waitForTimeout(1500)

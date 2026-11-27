@@ -76,6 +76,40 @@ describe('devices store', () => {
     expect(s.selection).toEqual([])
   })
 
+  it('picks like a file manager', async () => {
+    const s = await started(['A', 'B', 'C', 'D', 'E'].map((i) => device(i)))
+    s.pick('B', 'only')
+    s.pick('D', 'range')
+    expect(s.selection).toEqual(['B', 'C', 'D'])
+    s.pick('A', 'range')
+    expect(s.selection).toEqual(['A', 'B'])
+    s.pick('E', 'toggle')
+    s.pick('C', 'toggle')
+    expect(s.selection).toEqual(['A', 'B', 'E', 'C'])
+    s.pick('E', 'toggle')
+    expect(s.selection).toEqual(['A', 'B', 'C'])
+    s.pick('D', 'only')
+    s.pick('E', 'addRange')
+    expect(s.selection).toEqual(['D', 'E'])
+    s.pick('A', 'toggle')
+    s.pick('B', 'addRange')
+    expect(s.selection).toEqual(['D', 'E', 'A', 'B'])
+  })
+
+  it('a double click takes back the selection of its first click', async () => {
+    const s = await started(['A', 'B', 'C'].map((i) => device(i)))
+    s.pick('A', 'only')
+    s.pick('B', 'toggle')
+    s.pick('C', 'only')
+    expect(s.selection).toEqual(['C'])
+    s.keepSelectionOnOpen('C')
+    expect(s.selection).toEqual(['A', 'B'])
+    s.pick('C', 'range')
+    expect(s.selection).toEqual(['B', 'C'])
+    s.keepSelectionOnOpen('C')
+    expect(s.selection).toEqual(['B', 'C'])
+  })
+
   it('select all takes visible online devices only', async () => {
     const s = await started([device('A'), device('B', { state: 'offline' }), device('C')])
     s.search = 'model c'

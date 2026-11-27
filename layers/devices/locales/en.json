@@ -2,7 +2,7 @@
   "nav": "Devices",
   "grid": "Device grid",
   "search": "Search name, model or serial",
-  "select": "Select {name}",
+  "pickHint": "Click: select · Ctrl+click: add or remove · Shift+click: range · Double-click: open",
   "selectAll": "Select all",
   "clear": "Clear ({n})",
   "tileSize": "Tile size",

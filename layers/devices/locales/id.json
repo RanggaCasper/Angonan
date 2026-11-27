@@ -2,7 +2,7 @@
   "nav": "Perangkat",
   "grid": "Grid perangkat",
   "search": "Cari nama, model, atau serial",
-  "select": "Pilih {name}",
+  "pickHint": "Klik: pilih · Ctrl+klik: tambah atau lepas · Shift+klik: rentang · Klik dua kali: buka",
   "selectAll": "Pilih semua",
   "clear": "Batal pilih ({n})",
   "tileSize": "Ukuran ubin",

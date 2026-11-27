@@ -11,6 +11,8 @@ export const useDevicesStore = defineStore('devices', () => {
   const adb = shallowRef<AdbStatus | null>(null)
   const ready = ref(false)
   let anchor: string | null = null
+  /** The selection before the last plain click, so that a double click can take it back. */
+  let undo: { id: string; at: number; selection: string[]; anchor: string | null } | null = null
   let started = false
 
   function nameOf(id: string): string {
@@ -90,6 +92,33 @@ export const useDevicesStore = defineStore('devices', () => {
     selection.value = selected.value.has(id) ? selection.value.filter((s) => s !== id) : [...selection.value, id]
   }
 
+  /** Selection by mouse, as in a file manager. `range` and `addRange` start at the last picked. */
+  function pick(id: string, mode: 'only' | 'toggle' | 'range' | 'addRange'): void {
+    if ((mode === 'range' || mode === 'addRange') && anchor && byId.value.has(anchor)) {
+      const ids = visible.value.map((d) => d.id)
+      const [from, to] = [ids.indexOf(anchor), ids.indexOf(id)]
+      if (from >= 0 && to >= 0) {
+        const range = ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+        selection.value = mode === 'range' ? range : [...new Set([...selection.value, ...range])]
+        return
+      }
+    }
+    if (mode === 'toggle') return toggle(id)
+    if (mode === 'only') undo = { id, at: Date.now(), selection: selection.value, anchor }
+    anchor = id
+    if (mode === 'only' || mode === 'range') selection.value = [id]
+    else selection.value = [...new Set([...selection.value, id])]
+  }
+
+  /** A double click opens a device without changing what is selected. */
+  function keepSelectionOnOpen(id: string): void {
+    if (undo?.id === id && Date.now() - undo.at < 1000) {
+      selection.value = undo.selection
+      anchor = undo.anchor
+    }
+    undo = null
+  }
+
   function select(ids: string[]): void {
     selection.value = [...new Set(ids)].filter((id) => byId.value.has(id))
   }
@@ -121,6 +150,6 @@ export const useDevicesStore = defineStore('devices', () => {
 
   return {
     adb, all, byId, onlineCount, ready, search, selected, selectedOnline, selection, visible,
-    clearSelection, nameOf, refresh, restartAdb, select, selectVisible, start, toggle,
+    clearSelection, keepSelectionOnOpen, nameOf, pick, refresh, restartAdb, select, selectVisible, start, toggle,
   }
 })

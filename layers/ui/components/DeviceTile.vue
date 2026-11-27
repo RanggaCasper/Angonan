@@ -2,39 +2,51 @@
 import UiStatus from './UiStatus.vue'
 import type { Tone } from '../composables/tone'
 
-defineProps<{
+const props = defineProps<{
   name: string
   serial: string
   tone: Tone
   status: string
   selected: boolean
-  selectLabel: string
+  /** How to select and open, shown on hover. */
+  hint?: string
   detailLabel: string
   meta?: string
   openable?: boolean
 }>()
-const emit = defineEmits<{ open: []; toggle: [range: boolean]; details: [] }>()
+export type PickMode = 'only' | 'toggle' | 'range' | 'addRange'
+const emit = defineEmits<{ open: []; pick: [mode: PickMode]; details: [] }>()
 
-function activate(event: MouseEvent): void {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) emit('toggle', event.shiftKey)
-  else emit('open')
+/** As in a file manager: click picks one, Ctrl adds or removes, Shift picks a range. */
+function pick(event: MouseEvent): void {
+  // The second click of a double click only opens.
+  if (event.detail > 1) return
+  const add = event.ctrlKey || event.metaKey
+  emit('pick', event.shiftKey ? (add ? 'addRange' : 'range') : add ? 'toggle' : 'only')
+}
+
+function open(): void {
+  if (props.openable) emit('open')
 }
 </script>
 
 <template>
-  <article class="tile" :class="{ selected }" :aria-label="name">
+  <article class="tile" :class="{ selected }" :aria-label="name" :title="hint" @click="pick" @dblclick="open">
     <header>
-      <input
-        type="checkbox"
-        :checked="selected"
-        :aria-label="selectLabel"
-        @click.prevent.stop="emit('toggle', $event.shiftKey)"
-        @keydown.space.prevent="emit('toggle', false)"
-      />
-      <span class="name" :title="name">{{ name }}</span>
-      <button type="button" class="more" :aria-label="detailLabel" :title="detailLabel" @click.stop="emit('details')">⋯</button>
+      <span class="check" aria-hidden="true" />
+      <span class="name">{{ name }}</span>
+      <button type="button" class="more" :aria-label="detailLabel" :title="detailLabel" @click.stop="emit('details')" @dblclick.stop>⋯</button>
     </header>
-    <button type="button" class="screen" :class="{ openable }" :aria-label="name" @click="activate">
+    <!-- Keys do not click: Enter opens, Space adds or removes, as Ctrl+click. -->
+    <button
+      type="button"
+      class="screen"
+      :class="{ openable }"
+      :aria-label="name"
+      :aria-pressed="selected"
+      @keydown.enter.prevent="open"
+      @keydown.space.prevent="emit('pick', 'toggle')"
+    >
       <slot name="media" />
       <span class="badges"><slot name="badges" /></span>
     </button>
@@ -48,6 +60,7 @@ function activate(event: MouseEvent): void {
 
 <style scoped>
 .tile {
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -67,13 +80,27 @@ header {
   height: 32px;
   padding: 0 4px 0 9px;
 }
-input {
+.check {
   flex: none;
+  display: grid;
+  place-items: center;
   width: 15px;
   height: 15px;
-  margin: 0;
-  accent-color: var(--lime);
-  cursor: pointer;
+  border: 1.5px solid var(--text-2);
+  border-radius: 4px;
+}
+.selected .check {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+.selected .check::after {
+  content: '';
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 .name {
   flex: 1;
@@ -107,13 +134,10 @@ input {
   padding: 0;
   border: 0;
   background: #060c0a;
-  cursor: default;
+  cursor: inherit;
 }
 .screen:focus-visible {
   outline-offset: -2px;
-}
-.screen.openable {
-  cursor: pointer;
 }
 .badges {
   position: absolute;

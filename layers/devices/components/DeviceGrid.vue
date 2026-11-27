@@ -48,6 +48,7 @@ function rowOf(index: number): Device[] {
 }
 
 function open(device: Device): void {
+  store.keepSelectionOnOpen(device.id)
   if (device.state === 'online') emit('devices:open', { id: device.id, name: store.nameOf(device.id) })
 }
 
@@ -80,11 +81,11 @@ function metaOf(device: Device): string {
             :status="t(`state.${device.state}`)"
             :meta="metaOf(device)"
             :selected="store.selected.has(device.id)"
-            :select-label="t('select', { name: store.nameOf(device.id) })"
+            :hint="t('pickHint')"
             :detail-label="t('details.open', { name: store.nameOf(device.id) })"
             :openable="device.state === 'online' && media.length > 0"
             @open="open(device)"
-            @toggle="store.toggle(device.id, { range: $event })"
+            @pick="store.pick(device.id, $event)"
             @details="details('details', device.id)"
           >
             <template #media>

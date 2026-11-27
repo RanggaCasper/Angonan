@@ -13,14 +13,33 @@ describe('tokens', () => {
 })
 
 describe('DeviceTile', () => {
-  const props = { name: 'Kasir', serial: 'R58', tone: 'lime' as const, status: 'Online', selected: false, selectLabel: 'Pilih', detailLabel: 'Detail' }
-  it('opens on click and selects on modified click', async () => {
-    const w = mount(DeviceTile, { props })
-    await w.get('.screen').trigger('click')
+  const props = { name: 'Kasir', serial: 'R58', tone: 'lime' as const, status: 'Online', selected: false, detailLabel: 'Detail' }
+  it('picks like a file manager and opens on double click', async () => {
+    const w = mount(DeviceTile, { props: { ...props, openable: true } })
+    await w.trigger('click')
     await w.get('.screen').trigger('click', { ctrlKey: true })
-    await w.get('.screen').trigger('click', { shiftKey: true })
+    await w.get('.name').trigger('click', { shiftKey: true })
+    await w.trigger('click', { shiftKey: true, ctrlKey: true })
+    expect(w.emitted('pick')).toEqual([['only'], ['toggle'], ['range'], ['addRange']])
+    expect(w.emitted('open')).toBeUndefined()
+    await w.trigger('dblclick')
+    await w.get('.screen').trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('open')).toHaveLength(2)
+    await w.get('.more').trigger('click')
+    expect(w.emitted('pick')).toHaveLength(4)
+  })
+  it('the second click of a double click only opens', async () => {
+    const w = mount(DeviceTile, { props: { ...props, openable: true } })
+    await w.trigger('click', { detail: 1 })
+    await w.trigger('click', { detail: 2 })
+    await w.trigger('dblclick')
+    expect(w.emitted('pick')).toEqual([['only']])
     expect(w.emitted('open')).toHaveLength(1)
-    expect(w.emitted('toggle')).toHaveLength(2)
+  })
+  it('does not open a device that cannot be shown', async () => {
+    const w = mount(DeviceTile, { props })
+    await w.trigger('dblclick')
+    expect(w.emitted('open')).toBeUndefined()
   })
   it('shows status as text and marks selection', async () => {
     const w = mount(DeviceTile, { props })
@@ -28,8 +47,9 @@ describe('DeviceTile', () => {
     expect(w.classes()).not.toContain('selected')
     await w.setProps({ selected: true })
     expect(w.classes()).toContain('selected')
-    await w.get('input').trigger('click')
-    expect(w.emitted('toggle')).toHaveLength(1)
+    expect(w.get('.screen').attributes('aria-pressed')).toBe('true')
+    await w.get('.screen').trigger('keydown', { key: ' ' })
+    expect(w.emitted('pick')).toEqual([['toggle']])
     expect(w.emitted('open')).toBeUndefined()
   })
 })
