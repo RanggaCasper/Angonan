@@ -148,6 +148,11 @@ fn watch_log(mut shell: BoxedDuplex, id: DeviceId, ended: watch::Sender<Option<S
                 _ => break,
             }
         }
+        // Only reached when the server or its adb socket ends; a stop on purpose aborts this task.
+        // The tail tells a crash on the phone (Java exception) apart from a dropped adb link (empty).
+        let last: String =
+            tail.trim().chars().rev().take(600).collect::<Vec<_>>().into_iter().rev().collect();
+        tracing::info!("{id}: scrcpy server ended: {}", if last.is_empty() { "<no output>" } else { &last });
         let _ = ended.send(Some(tail.trim().to_owned()));
     }))
 }

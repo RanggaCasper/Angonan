@@ -220,6 +220,7 @@ impl AdbService {
             entries.into_iter().map(|e| (DeviceId::new(e.serial.clone()), e)).collect();
         let removed: Vec<DeviceId> = r.devices.keys().filter(|id| !seen.contains_key(id)).cloned().collect();
         for id in &removed {
+            tracing::info!("device {id}: gone from adb");
             r.devices.remove(id);
             self.client.forget(id);
         }
@@ -237,6 +238,8 @@ impl AdbService {
             if same {
                 continue;
             }
+            // Logged so that a disconnect can be told apart from a stream that died on its own.
+            tracing::info!("device {id}: {:?} -> {state:?} ({})", old.map(|d| d.state), e.state);
             let transport = props::transport_of(&id);
             let mut device = old.cloned().unwrap_or(Device {
                 id: id.clone(),
