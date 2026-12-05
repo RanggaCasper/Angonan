@@ -218,6 +218,13 @@ impl Session {
         }
     }
 
+    /// Turns the device display off or on while the session keeps running, so
+    /// a USB phone can go dark yet stay mirrored and controllable. The device
+    /// itself never sleeps; `cleanup=false` leaves it as set when scrcpy ends.
+    pub fn set_display_power(&self, on: bool) {
+        self.push(ControlMsg::SetDisplayPower { on });
+    }
+
     /// Sets the clipboard and waits until the device confirms it.
     pub async fn set_clipboard(&self, text: &str, paste: bool) -> AppResult<()> {
         let failed = |detail: &str| AppError::ControlFailed { id: self.id.clone(), detail: detail.into() };

@@ -6,7 +6,7 @@ use crate::{geometry, text};
 use angonan_core::ports::{AdbPort, DeviceDirectory, InputPort, MirrorOptions, MirrorServerPort};
 use angonan_core::{
     AppError, AppResult, Device, DeviceId, DeviceState, DevicesChanged, EventBus, InputAction, KeyAction,
-    Size, VideoGeometryChanged,
+    Size, Transport, VideoGeometryChanged,
 };
 use async_trait::async_trait;
 use std::collections::HashMap;
@@ -76,6 +76,16 @@ impl ControlHub {
                         }
                         for d in e.upserted.iter().filter(|d| d.state != DeviceState::Online) {
                             self.close(&d.id);
+                        }
+                        // A freshly connected USB phone turns its screen off but keeps
+                        // running; opening a control session is what applies it (see `ensure`).
+                        for d in e.upserted.iter().filter(|d| {
+                            d.state == DeviceState::Online
+                                && d.transport == Transport::Usb
+                                && self.existing(&d.id).is_none()
+                        }) {
+                            let (this, id) = (self.clone(), d.id.clone());
+                            tokio::spawn(async move { let _ = this.ensure(&id).await; });
                         }
                     }
                     Err(RecvError::Lagged(_)) => {}
@@ -167,6 +177,11 @@ impl ControlHub {
         match self.open(id).await {
             Ok(s) => {
                 *slot = Slot { session: Some(s.clone()), failed_at: None };
+                // USB phones go dark while they stay mirrored and controllable;
+                // wireless ones keep their screen on. Re-applied on every reopen.
+                if device.transport == Transport::Usb {
+                    s.set_display_power(false);
+                }
                 self.publish(id, ControlLifecycle::Ready, None);
                 Ok(s)
             }

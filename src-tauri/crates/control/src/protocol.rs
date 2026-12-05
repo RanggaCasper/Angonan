@@ -26,6 +26,8 @@ pub enum ControlMsg {
     Scroll { x: i32, y: i32, screen: Size, dx: f32, dy: f32 },
     BackOrScreenOn { action: u8 },
     SetClipboard { sequence: u64, paste: bool, text: String },
+    // Turns the display on or off; the device keeps running (scrcpy's --turn-screen-off).
+    SetDisplayPower { on: bool },
     Rotate,
 }
 
@@ -64,6 +66,7 @@ impl ControlMsg {
                 b.push(*paste as u8);
                 string(b, text);
             }
+            Self::SetDisplayPower { on } => b.extend([10, *on as u8]),
             Self::Rotate => b.push(11),
         }
     }
@@ -191,6 +194,8 @@ mod tests {
             want
         );
         assert_eq!(bytes(ControlMsg::BackOrScreenOn { action: ACTION_UP }), [4, 1]);
+        assert_eq!(bytes(ControlMsg::SetDisplayPower { on: false }), [10, 0]);
+        assert_eq!(bytes(ControlMsg::SetDisplayPower { on: true }), [10, 1]);
         assert_eq!(bytes(ControlMsg::Rotate), [11]);
     }
 
