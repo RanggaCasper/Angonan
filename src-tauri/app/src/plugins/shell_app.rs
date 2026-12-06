@@ -66,8 +66,8 @@ async fn open_control_window(app: AppHandle, id: DeviceId, title: String) -> App
     let query: String = id.as_str().bytes().map(|b| format!("%{b:02X}")).collect();
     WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("control?id={query}").into()))
         .title(format!("{title} - Angonan"))
-        .inner_size(460.0, 900.0)
-        .min_inner_size(320.0, 420.0)
+        .inner_size(700.0, 900.0)
+        .min_inner_size(420.0, 420.0)
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(0x0b, 0x15, 0x12, 0xff))
         .build()

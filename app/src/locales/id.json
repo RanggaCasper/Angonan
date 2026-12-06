@@ -1,1 +1,1 @@
-{ "nav": "Navigasi utama", "close": "Tutup", "moduleMismatch": "Modul ini tidak ada di backend: {modules}. Bangun ulang aplikasi." }
+{"nav": "Navigasi utama", "close": "Tutup", "moduleMismatch": "Modul ini tidak ada di backend: {modules}. Bangun ulang aplikasi.", "sidebar": {"open": "Tampilkan panel samping", "close": "Sembunyikan panel samping"}}

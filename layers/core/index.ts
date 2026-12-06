@@ -16,10 +16,12 @@ export interface AppEvents {
 export interface AppSlots {
   /** Entries of the main navigation. */
   'app.nav': { to: string; label: () => string }
-  /** Routes shown without header and navigation. */
+  /** Routes shown without sidebar and navigation. */
   'app.bareRoute': { path: string }
-  /** Right side of the header. */
+  /** Top of the sidebar, under the logo. */
   'app.status': { component: Component }
+  /** Page-specific part of the sidebar, shown while `path` is the current route. */
+  'app.sidebar': { component: Component; path: string }
   /** Components that live as long as the window (dialogs, listeners). */
   'app.overlay': { component: Component }
 }

@@ -42,7 +42,13 @@
   "progress": "Progress",
   "ok": "{n} / {total} succeeded",
   "failed": "{n} failed",
-  "status": { "queued": "Waiting", "running": "Running", "ok": "Succeeded", "failed": "Failed", "cancelled": "Cancelled" },
+  "status": {
+    "queued": "Waiting",
+    "running": "Running",
+    "ok": "Succeeded",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
   "wallpaper": {
     "nav": "Wallpaper",
     "title": "Tag wallpaper",
@@ -80,5 +86,13 @@
     "examples": "Examples. Select phones to see the real result.",
     "example": "Example {n}",
     "more": "{n} more phones are not shown, but get theirs too."
+  },
+  "control": {
+    "install": "Install APK",
+    "push": "Send file",
+    "pushHint": "Copies a file to {dir} on this phone",
+    "started": "Started; progress is also on the Batch page.",
+    "done": "Finished on this phone.",
+    "failed": "Failed on this phone."
   }
 }

@@ -1,11 +1,14 @@
 import { createRevisioned, onTauri, reportError } from '#layers/core'
 import { defineStore } from 'pinia'
-import { computed, effectScope, ref, shallowRef } from 'vue'
-import { commands, events, type AdbStatus, type Device, type DevicesChanged, type DeviceSnapshot } from '../generated/devices'
+import { computed, effectScope, ref, shallowRef, watch } from 'vue'
+import { commands, events, type AdbStatus, type Device, type DevicesChanged, type DeviceSnapshot, type Transport } from '../generated/devices'
+import type { TileSize } from '../src/layout'
 import { filters, nameSource } from '../src/registry'
 
 export type Rotation = 0 | 90 | 180 | 270
 const ROTATION_KEY = 'devices.rotation'
+const SIZE_KEY = 'devices.tileSize'
+export const TILE_SIZES: TileSize[] = ['s', 'm', 'l']
 
 function loadRotation(): Record<string, Rotation> {
   try {
@@ -17,10 +20,28 @@ function loadRotation(): Record<string, Rotation> {
   }
 }
 
+function loadTileSize(): TileSize {
+  try {
+    return TILE_SIZES.find((s) => s === localStorage.getItem(SIZE_KEY)) ?? 'm'
+  } catch {
+    return 'm'
+  }
+}
+
 export const useDevicesStore = defineStore('devices', () => {
   const byId = shallowRef<ReadonlyMap<string, Device>>(new Map())
   const selection = ref<string[]>([])
   const search = ref('')
+  /** Only devices on this connection are shown; null shows all. */
+  const transport = ref<Transport | null>(null)
+  const tileSize = ref<TileSize>(loadTileSize())
+  watch(tileSize, (s) => {
+    try {
+      localStorage.setItem(SIZE_KEY, s)
+    } catch {
+      // Not saved; it still applies until the app closes.
+    }
+  })
   const adb = shallowRef<AdbStatus | null>(null)
   const ready = ref(false)
   let anchor: string | null = null
@@ -41,6 +62,7 @@ export const useDevicesStore = defineStore('devices', () => {
     const q = search.value.trim().toLowerCase()
     return all.value.filter(
       (d) =>
+        (!transport.value || d.transport === transport.value) &&
         [...filters.values()].every((f) => f(d)) &&
         (!q || [nameOf(d.id), d.id, d.model ?? '', d.manufacturer ?? ''].some((s) => s.toLowerCase().includes(q))),
     )
@@ -176,7 +198,7 @@ export const useDevicesStore = defineStore('devices', () => {
   }
 
   return {
-    adb, all, byId, onlineCount, ready, rotation, search, selected, selectedOnline, selection, visible,
+    adb, all, byId, onlineCount, ready, rotation, search, selected, selectedOnline, selection, tileSize, transport, visible,
     clearSelection, keepSelectionOnOpen, nameOf, pick, refresh, restartAdb, rotate, select, selectVisible, start, toggle,
   }
 })

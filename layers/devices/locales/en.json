@@ -91,5 +91,16 @@
     "current": "Connected over the network",
     "disconnect": "Disconnect",
     "disconnected": "Disconnected."
+  },
+  "badge": {
+    "usb": "USB",
+    "tcp": "WiFi",
+    "emulator": "EMU"
+  },
+  "panel": {
+    "functions": "Functions",
+    "view": "View",
+    "connection": "Connection",
+    "all": "All"
   }
 }

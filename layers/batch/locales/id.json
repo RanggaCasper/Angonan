@@ -42,7 +42,13 @@
   "progress": "Kemajuan",
   "ok": "{n} / {total} berhasil",
   "failed": "{n} gagal",
-  "status": { "queued": "Menunggu", "running": "Berjalan", "ok": "Berhasil", "failed": "Gagal", "cancelled": "Dibatalkan" },
+  "status": {
+    "queued": "Menunggu",
+    "running": "Berjalan",
+    "ok": "Berhasil",
+    "failed": "Gagal",
+    "cancelled": "Dibatalkan"
+  },
   "wallpaper": {
     "nav": "Wallpaper",
     "title": "Wallpaper penanda",
@@ -80,5 +86,13 @@
     "examples": "Contoh. Pilih HP untuk melihat hasil sebenarnya.",
     "example": "Contoh {n}",
     "more": "{n} HP lain tidak ditampilkan, tetapi ikut dipasang."
+  },
+  "control": {
+    "install": "Instal APK",
+    "push": "Kirim file",
+    "pushHint": "Menyalin file ke {dir} di HP ini",
+    "started": "Dimulai; progresnya juga ada di halaman Massal.",
+    "done": "Selesai di HP ini.",
+    "failed": "Gagal di HP ini."
   }
 }

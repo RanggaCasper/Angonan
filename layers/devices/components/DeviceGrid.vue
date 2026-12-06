@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { emit, SlotOutlet, contributionsOf, useT } from '#layers/core'
-import { DeviceTile } from '#layers/ui'
+import { DeviceTile, UiBadge } from '#layers/ui'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Device } from '../generated/devices'
@@ -96,7 +96,10 @@ function metaOf(device: Device): string {
               <SlotOutlet v-if="device.state === 'online'" :id="device.id" name="devices.tile.media" :device="device" />
               <span v-else class="hint">{{ t(`help.${device.state}`) }}</span>
             </template>
-            <template #badges><SlotOutlet :id="device.id" name="devices.tile.badge" /></template>
+            <template #badges>
+              <UiBadge :tone="device.transport === 'usb' ? 'teal' : 'beacon'" solid>{{ t(`badge.${device.transport}`) }}</UiBadge>
+              <SlotOutlet :id="device.id" name="devices.tile.badge" />
+            </template>
           </DeviceTile>
         </div>
       </div>

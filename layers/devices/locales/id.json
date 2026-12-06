@@ -91,5 +91,16 @@
     "current": "Tersambung lewat jaringan",
     "disconnect": "Putuskan",
     "disconnected": "Sambungan diputus."
+  },
+  "badge": {
+    "usb": "USB",
+    "tcp": "WiFi",
+    "emulator": "EMU"
+  },
+  "panel": {
+    "functions": "Fungsi",
+    "view": "Tampilan",
+    "connection": "Koneksi",
+    "all": "Semua"
   }
 }

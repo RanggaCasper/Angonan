@@ -5,7 +5,7 @@ import { UiStatus } from '#layers/ui'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ControlScreen from '../components/ControlScreen.vue'
-import ControlToolbar from '../components/ControlToolbar.vue'
+import ControlPanel from '../components/ControlPanel.vue'
 import { commands, type StreamStats } from '../generated/stream'
 import { useMirrorStore } from '../stores/mirror'
 
@@ -39,36 +39,43 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <template>
   <main class="control">
-    <SlotOutlet :id="id" name="mirror.banner" />
-    <div v-if="device && !online" class="bar" role="status">
-      <UiStatus :tone="stateTone(device.state)" :label="t('notOnline')" />
+    <div class="view">
+      <SlotOutlet :id="id" name="mirror.banner" />
+      <div v-if="device && !online" class="bar" role="status">
+        <UiStatus :tone="stateTone(device.state)" :label="t('notOnline')" />
+      </div>
+      <div v-else-if="control?.state === 'failed'" class="bar" role="status">
+        <UiStatus tone="danger" :label="t('controlFailed')" :title="control.reason ?? ''" />
+      </div>
+      <div class="stage">
+        <ControlScreen v-if="online" :id="id" :key="id" />
+        <p v-else-if="devices.ready" class="muted gone">{{ device ? t('waiting') : t('gone') }}</p>
+        <dl v-if="stats" class="stats mono">
+          <dt>{{ t('stat.size') }}</dt>
+          <dd>{{ stats.size ? `${stats.size.width}×${stats.size.height}` : '–' }}</dd>
+          <dt>FPS</dt>
+          <dd>{{ (stats.fps ?? 0).toFixed(1) }}</dd>
+          <dt>kbps</dt>
+          <dd>{{ Math.round(stats.kbps ?? 0) }}</dd>
+          <dt>{{ t('stat.dropped') }}</dt>
+          <dd>{{ stats.dropped }}</dd>
+        </dl>
+      </div>
     </div>
-    <div v-else-if="control?.state === 'failed'" class="bar" role="status">
-      <UiStatus tone="danger" :label="t('controlFailed')" :title="control.reason ?? ''" />
-    </div>
-    <div class="stage">
-      <ControlScreen v-if="online" :id="id" :key="id" />
-      <p v-else-if="devices.ready" class="muted gone">{{ device ? t('waiting') : t('gone') }}</p>
-      <dl v-if="stats" class="stats mono">
-        <dt>{{ t('stat.size') }}</dt>
-        <dd>{{ stats.size ? `${stats.size.width}×${stats.size.height}` : '–' }}</dd>
-        <dt>FPS</dt>
-        <dd>{{ (stats.fps ?? 0).toFixed(1) }}</dd>
-        <dt>kbps</dt>
-        <dd>{{ Math.round(stats.kbps ?? 0) }}</dd>
-        <dt>{{ t('stat.dropped') }}</dt>
-        <dd>{{ stats.dropped }}</dd>
-      </dl>
-    </div>
-    <ControlToolbar :id="id" v-model:stats="showStats" :disabled="!online" />
+    <ControlPanel :id="id" v-model:stats="showStats" :disabled="!online" />
   </main>
 </template>
 
 <style scoped>
 .control {
   display: flex;
-  flex-direction: column;
   height: 100%;
+}
+.view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
 }
 .bar {
   padding: 6px 12px;

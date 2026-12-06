@@ -1,15 +1,34 @@
 {
-  "state": { "starting": "Menyambungkan layar…", "error": "Layar gagal tampil, mencoba lagi" },
+  "state": {
+    "starting": "Menyambungkan layar…",
+    "error": "Layar gagal tampil, mencoba lagi"
+  },
   "keyboard": "Ketikan ke HP",
   "toolbar": "Tombol HP",
-  "key": { "back": "Kembali", "home": "Beranda", "recent": "Aplikasi terbaru", "volUp": "Volume naik", "volDown": "Volume turun", "power": "Daya" },
+  "key": {
+    "back": "Kembali",
+    "home": "Beranda",
+    "recent": "Aplikasi terbaru",
+    "volUp": "Volume naik",
+    "volDown": "Volume turun",
+    "power": "Daya"
+  },
   "rotate": "Putar layar",
   "screenshot": "Ambil screenshot",
   "screenshotSaved": "Screenshot disimpan di {path}",
   "stats": "Statistik",
-  "stat": { "size": "Ukuran", "dropped": "Dibuang" },
+  "stat": {
+    "size": "Ukuran",
+    "dropped": "Dibuang"
+  },
   "notOnline": "HP tidak online",
   "controlFailed": "Kontrol terputus, menyambung lagi saat disentuh",
   "waiting": "Menunggu HP tersambung kembali…",
-  "gone": "HP ini sudah terlepas."
+  "gone": "HP ini sudah terlepas.",
+  "panel": {
+    "functions": "Fungsi",
+    "open": "Tampilkan fungsi",
+    "close": "Sembunyikan fungsi"
+  },
+  "navKeys": "Tombol navigasi"
 }

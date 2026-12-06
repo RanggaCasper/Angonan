@@ -3,7 +3,7 @@ import { contributionsOf, SlotOutlet, useBus } from '#layers/core'
 import { showToast, UiToasts } from '#layers/ui'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import AppHeader from './components/AppHeader.vue'
+import AppSidebar from './components/AppSidebar.vue'
 import { useBoot } from './components/boot'
 
 const route = useRoute()
@@ -17,9 +17,11 @@ useBus('core:notice', (e) => showToast(e.kind ?? 'info', e.message))
 
 <template>
   <div class="app" :class="{ bare: isBare }">
-    <AppHeader v-if="!isBare" />
-    <p v-if="outdated.length && !isBare" class="warn" role="status">{{ t('moduleMismatch', { modules: outdated.join(', ') }) }}</p>
-    <div class="content"><NuxtPage v-if="ready" /></div>
+    <div class="main">
+      <p v-if="outdated.length && !isBare" class="warn" role="status">{{ t('moduleMismatch', { modules: outdated.join(', ') }) }}</p>
+      <div class="content"><NuxtPage v-if="ready" /></div>
+    </div>
+    <AppSidebar v-if="!isBare" />
     <SlotOutlet name="app.overlay" />
     <UiToasts :close-label="t('close')" />
   </div>
@@ -28,8 +30,14 @@ useBus('core:notice', (e) => showToast(e.kind ?? 'info', e.message))
 <style scoped>
 .app {
   display: flex;
-  flex-direction: column;
   height: 100%;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
 }
 .content {
   flex: 1;
