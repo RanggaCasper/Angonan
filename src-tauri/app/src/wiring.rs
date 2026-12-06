@@ -14,7 +14,8 @@ const ENV_DATA_DIR: &str = "ANGONAN_DATA_DIR";
 const ENV_ADB_PORT: &str = "ANGONAN_ADB_PORT";
 
 pub fn run() {
-    let mut builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    let mut builder =
+        tauri::Builder::default().plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init());
     for p in plugins::all() {
         builder = builder.plugin(p);
     }

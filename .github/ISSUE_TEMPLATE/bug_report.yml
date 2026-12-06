@@ -1,0 +1,94 @@
+name: Bug report / Laporan bug
+description: Something does not work as expected. / Ada yang tidak berjalan semestinya.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! You may write in English or Bahasa Indonesia.
+        Please check [Common problems](https://github.com/RanggaCasper/Angonan#common-problems) first: most connection issues are cables, power, or phone permissions.
+
+        Terima kasih sudah melapor! Boleh ditulis dalam bahasa Inggris atau Indonesia.
+        Cek dulu [Masalah umum](https://github.com/RanggaCasper/Angonan/blob/main/README.id.md#masalah-umum): kebanyakan masalah sambungan berasal dari kabel, daya, atau izin HP.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Apa yang terjadi?
+      description: Include any error message shown in the app. / Sertakan pesan error yang muncul.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Langkah untuk mengulang
+      placeholder: |
+        1. Connect 3 phones over USB
+        2. Turn on sync mode
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / Hasil yang diharapkan
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Angonan version / Versi Angonan
+      description: Settings → Updates. / Pengaturan → Pembaruan.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versi Windows
+      placeholder: Windows 11 23H2
+    validations:
+      required: true
+  - type: textarea
+    id: phones
+    attributes:
+      label: Phones / HP
+      description: Brand, model, Android version, how many, and how they are connected. / Merek, model, versi Android, jumlah, dan cara tersambung.
+      placeholder: |
+        5x Xiaomi Redmi 9A, Android 11, USB through a powered 10-port hub
+        1x Samsung A52, Android 14, wireless
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Bagian
+      multiple: true
+      options:
+        - Device list / Daftar perangkat
+        - Mirroring / Tampilan layar
+        - Control window / Jendela kontrol
+        - Sync mode / Mode sinkron
+        - Groups, labels / Grup, label
+        - Bulk jobs / Tugas massal
+        - Wallpaper
+        - Automation / Otomasi
+        - Wireless connection / Sambungan nirkabel
+        - Installer, updates / Installer, pembaruan
+        - Other / Lainnya
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Log
+      description: |
+        Attach the newest file from `%APPDATA%\id.angonan.desktop\logs`. Remove anything private (serial numbers, IP addresses) if needed.
+        Lampirkan file terbaru dari `%APPDATA%\id.angonan.desktop\logs`. Hapus data pribadi (nomor seri, alamat IP) bila perlu.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks / Pemeriksaan
+      options:
+        - label: I searched existing issues and this is not a duplicate. / Saya sudah mencari issue yang ada dan ini bukan duplikat.
+          required: true
+        - label: I am using the latest version. / Saya memakai versi terbaru.

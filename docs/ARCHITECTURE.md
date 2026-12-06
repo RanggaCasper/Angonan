@@ -179,7 +179,7 @@ Satu sumber: `angonan.modules.json`.
 Angonan/
 ├─ angonan.modules.json
 ├─ package.json  pnpm-workspace.yaml  eslint.config.mjs  vitest.workspace.ts
-├─ README.md  THIRD_PARTY_LICENSES.md
+├─ README.md  README.id.md  LICENSE  THIRD_PARTY_LICENSES.md
 ├─ .github/workflows/ci.yml
 ├─ docs/
 │  ├─ ARCHITECTURE.md

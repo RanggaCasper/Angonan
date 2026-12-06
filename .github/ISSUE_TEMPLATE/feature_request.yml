@@ -1,0 +1,46 @@
+name: Feature request / Usulan fitur
+description: Suggest an idea or improvement. / Usulkan ide atau perbaikan.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You may write in English or Bahasa Indonesia. / Boleh ditulis dalam bahasa Inggris atau Indonesia.
+
+        Angonan uses only official Android/ADB APIs. Requests for device-identity spoofing, location faking, or bot/anti-spam detection evasion will be closed.
+        Angonan hanya memakai API Android/ADB resmi. Usulan pemalsuan identitas perangkat, penyamaran lokasi, atau penghindaran deteksi bot/anti-spam akan ditutup.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Masalah
+      description: What are you trying to do, and what makes it hard today? / Apa yang ingin dilakukan, dan apa yang menyulitkan sekarang?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / Usulan solusi
+      description: How should it work? Screenshots or sketches are welcome. / Bagaimana seharusnya bekerja? Screenshot atau sketsa dipersilakan.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Alternatif
+      description: Workarounds or other options you considered. / Cara lain yang sudah dicoba atau dipertimbangkan.
+  - type: input
+    id: scale
+    attributes:
+      label: How many phones? / Berapa HP?
+      description: Helps judge performance needs. / Membantu menilai kebutuhan performa.
+      placeholder: "20"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks / Pemeriksaan
+      options:
+        - label: I searched existing issues and this is not a duplicate. / Saya sudah mencari issue yang ada dan ini bukan duplikat.
+          required: true
+        - label: The feature uses only official Android/ADB APIs. / Fitur ini hanya memakai API Android/ADB resmi.
+          required: true

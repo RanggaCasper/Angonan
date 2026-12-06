@@ -26,6 +26,7 @@ export interface AppSlots {
   'app.overlay': { component: Component }
 }
 
+export { appVersion, openExternal } from './src/app'
 export { emit, on, useBus } from './src/bus'
 export { contribute, contributionsOf, type Contribution } from './src/contributions'
 export { default as SlotOutlet } from './components/SlotOutlet.vue'

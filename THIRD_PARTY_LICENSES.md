@@ -632,6 +632,31 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
+### @tauri-apps/plugin-opener 2.7.3 (MIT OR Apache-2.0)
+
+```text
+SPDXVersion: SPDX-2.1
+DataLicense: CC0-1.0
+PackageName: tauri
+DataFormat: SPDXRef-1
+PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
+PackageHomePage: https://tauri.app
+PackageLicenseDeclared: Apache-2.0
+PackageLicenseDeclared: MIT
+PackageCopyrightText: 2019-2022, The Tauri Programme in the Commons Conservancy
+PackageSummary: <text>Tauri is a rust project that enables developers to make secure
+and small desktop applications using a web frontend.
+                </text>
+PackageComment: <text>The package includes the following libraries; see
+Relationship information.
+                </text>
+Created: 2019-05-20T09:00:00Z
+PackageDownloadLocation: git://github.com/tauri-apps/tauri
+PackageDownloadLocation: git+https://github.com/tauri-apps/tauri.git
+PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
+Creator: Person: Daniel Thompson-Yvetot
+```
+
 ### codemirror 6.0.2 (MIT)
 
 ```text
@@ -1316,6 +1341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | num-conv v0.2.2 | MIT OR Apache-2.0 |
 | num-traits v0.2.19 | MIT OR Apache-2.0 |
 | once_cell v1.21.4 | MIT OR Apache-2.0 |
+| open v5.4.5 | MIT |
 | option-ext v0.2.0 | MPL-2.0 |
 | parking_lot v0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core v0.9.12 | MIT OR Apache-2.0 |
@@ -1396,6 +1422,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | tauri-macros v2.7.6 | Apache-2.0 OR MIT |
 | tauri-plugin-dialog v2.8.4 | Apache-2.0 OR MIT |
 | tauri-plugin-fs v2.7.1 | Apache-2.0 OR MIT |
+| tauri-plugin-opener v2.7.3 | Apache-2.0 OR MIT |
 | tauri-runtime v2.12.4 | Apache-2.0 OR MIT |
 | tauri-runtime-wry v2.12.5 | Apache-2.0 OR MIT |
 | tauri-specta v2.0.0-rc.29 | MIT |

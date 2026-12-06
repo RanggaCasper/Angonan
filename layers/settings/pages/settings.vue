@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { emit, reportError, saveSettings, useSettings, useT, type Settings } from '#layers/core'
+import { appVersion, emit, reportError, saveSettings, useSettings, useT, type Settings } from '#layers/core'
 import { useDevicesStore } from '#layers/devices'
 import { UiButton, UiField } from '#layers/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { invalidFields, NUMBER_FIELDS, readNumber, writeNumber } from '../src/draft'
+import { checkForUpdate, checkState, currentVersion, latest, openRelease } from '../src/update'
 
 const t = useT('settings')
 const current = useSettings()
@@ -40,6 +41,14 @@ async function save(): Promise<void> {
     saving.value = false
   }
 }
+
+onMounted(async () => {
+  currentVersion.value ??= await appVersion()
+})
+
+const updateText = computed(() =>
+  checkState.value === 'available' && latest.value ? t('update.available', { version: latest.value.version }) : t(`update.state.${checkState.value}`),
+)
 
 function restart(): void {
   if (!confirmRestart.value) {
@@ -93,6 +102,14 @@ function restart(): void {
         <UiButton v-if="g === 'adb'" variant="danger" @click="restart">{{ confirmRestart ? t('restartConfirm') : t('restart') }}</UiButton>
       </section>
       <section>
+        <h2>{{ t('group.update') }}</h2>
+        <p class="muted">{{ t('update.current', { version: currentVersion ?? '-' }) }} · {{ updateText }}</p>
+        <div class="row">
+          <UiButton :disabled="checkState === 'checking' || !currentVersion" @click="checkForUpdate(false)">{{ t('update.check') }}</UiButton>
+          <UiButton v-if="checkState === 'available'" variant="solid" @click="openRelease">{{ t('update.open') }}</UiButton>
+        </div>
+      </section>
+      <section>
         <h2>{{ t('group.about') }}</h2>
         <p class="muted">{{ t('about') }}</p>
         <ul class="muted">
@@ -144,6 +161,10 @@ p {
 ul {
   margin: 0;
   padding-left: 18px;
+}
+.row {
+  display: flex;
+  gap: 8px;
 }
 .fields {
   display: grid;

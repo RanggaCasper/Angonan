@@ -5,7 +5,7 @@
   "save": "Save",
   "saved": "Settings saved.",
   "range": "{min} to {max}",
-  "group": { "general": "General", "thumb": "Grid video", "full": "Control window video", "load": "Load", "adb": "ADB", "about": "About" },
+  "group": { "general": "General", "thumb": "Grid video", "full": "Control window video", "load": "Load", "adb": "ADB", "update": "Updates", "about": "About" },
   "groupHint": {
     "thumb": "Small values let more phones be shown at once.",
     "full": "Used while one phone is open in full.",
@@ -26,5 +26,19 @@
   "restart": "Restart ADB server",
   "restartConfirm": "Click again. Other applications using ADB are disconnected too",
   "about": "Angonan uses these open source components:",
-  "licenses": "Full license texts are in THIRD_PARTY_LICENSES.md in the application folder."
+  "licenses": "Full license texts are in THIRD_PARTY_LICENSES.md in the application folder.",
+  "update": {
+    "current": "Installed version: {version}",
+    "check": "Check for updates",
+    "open": "Open download page",
+    "badge": "Update {version}",
+    "available": "Angonan {version} is available.",
+    "state": {
+      "idle": "Checked automatically at startup and once a day.",
+      "checking": "Checking…",
+      "upToDate": "You have the latest version.",
+      "failed": "Could not reach GitHub. Check the internet connection.",
+      "available": "An update is available."
+    }
+  }
 }

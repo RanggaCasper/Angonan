@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Common problems / Masalah umum
+    url: https://github.com/RanggaCasper/Angonan#common-problems
+    about: Phone not showing up, "Not authorized", disconnects, touch not working. / HP tidak muncul, "Belum diizinkan", sering lepas, sentuhan tidak bekerja.
+  - name: Download the latest version / Unduh versi terbaru
+    url: https://github.com/RanggaCasper/Angonan/releases/latest
+    about: Installers for Windows. / Installer untuk Windows.
