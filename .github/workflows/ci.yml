@@ -113,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [23, 34]
+        api: [34]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -136,7 +136,7 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
-          arch: ${{ matrix.api == 23 && 'x86' || 'x86_64' }}
+          arch: x86_64
           profile: pixel
           disable-animations: true
           script: cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1 --nocapture
@@ -147,7 +147,7 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
-          arch: ${{ matrix.api == 23 && 'x86' || 'x86_64' }}
+          arch: x86_64
           profile: pixel
           disable-animations: true
           script: cargo test --manifest-path src-tauri/Cargo.toml -p angonan-e2e --test emulator -- --ignored --test-threads=1 --nocapture

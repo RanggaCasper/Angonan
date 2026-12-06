@@ -39,6 +39,8 @@ async fn stack(devices: Vec<FakeDevice>) -> Stack {
     let shots = tempfile::tempdir().unwrap();
     let control =
         ControlHub::new(server.clone(), adb.clone(), adb.port(), bus.clone(), shots.path().to_path_buf());
+    // Fake phones count as USB; keep their screens on so tests see only their own input.
+    control.set_screen_off_usb(false);
     let sync = SyncManager::new(control.clone());
     let handlers: Vec<Arc<dyn RealtimeHandler>> =
         vec![Arc::new(VideoHandler(stream.clone())), InputHandler::new(control.clone(), sync.clone())];
@@ -158,6 +160,19 @@ async fn touches_fan_out_with_each_targets_own_pixels() {
     // Navigation keys follow the master too.
     s.control.key_action(&s.sync, &id("A"), KeyAction::Home).await.unwrap();
     s.fake.wait_for("C", |r| control_messages(&r.control).iter().filter(|m| m[0] == 0).count() == 2).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn usb_screens_go_dark_and_come_back_with_the_setting() {
+    let s = stack(vec![FakeDevice::new("U"), FakeDevice::new("10.0.0.3:5555")]).await;
+    let power = |r: &angonan_testkit::Recorded| -> Vec<u8> {
+        control_messages(&r.control).iter().filter(|m| m[0] == 10).map(|m| m[1]).collect()
+    };
+    s.control.set_screen_off_usb(true);
+    s.fake.wait_for("U", |r| power(r) == [0]).await;
+    s.control.set_screen_off_usb(false);
+    s.fake.wait_for("U", |r| power(r) == [0, 1]).await;
+    assert!(s.fake.recorded("10.0.0.3:5555").control.is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread")]

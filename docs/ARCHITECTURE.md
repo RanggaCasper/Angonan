@@ -492,8 +492,8 @@ dan CI memastikan masing-masing **ditolak**.
 | Performa | skrip pengukuran menghasilkan `docs/reports/fase-N.md` |
 
 CI (GitHub Actions): `lint` → `boundaries` → `bindings-diff` → `test-ts` + `test-rust`
-→ `modules-matrix` → `build-windows`. Job `e2e-emulator` di runner Linux (KVM), API 23
-dan 34; crate backend bebas Tauri sehingga bisa jalan di sana.
+→ `modules-matrix` → `build-windows`. Job `e2e-emulator` di runner Linux (KVM), API
+34; crate backend bebas Tauri sehingga bisa jalan di sana.
 
 Yang **tidak** bisa dibuktikan emulator: bandwidth USB, kualitas hub, encoder bawaan HP,
 dan perangkat lepas karena kurang daya. Angka testkit akan ditandai "simulasi".

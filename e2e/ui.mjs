@@ -119,7 +119,7 @@ try {
 
   await step('sets an alias and a label', async () => {
     await page.getByRole('searchbox').fill('FAKE0003')
-    await tile('FAKE0003').locator('.more').click()
+    await tile('FAKE0003').getByRole('button', { name: /^Detail / }).click()
     const dialog = page.locator('dialog')
     await dialog.getByLabel('Alias').fill('Kasir 1')
     await dialog.getByLabel('Label').fill('merah')
