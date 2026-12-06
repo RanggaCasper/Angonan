@@ -64,7 +64,7 @@ export const useDevicesStore = defineStore('devices', () => {
       (d) =>
         (!transport.value || d.transport === transport.value) &&
         [...filters.values()].every((f) => f(d)) &&
-        (!q || [nameOf(d.id), d.id, d.model ?? '', d.manufacturer ?? ''].some((s) => s.toLowerCase().includes(q))),
+        (!q || [nameOf(d.id), d.id, d.model ?? '', d.manufacturer ?? '', ...d.sims].some((s) => s.toLowerCase().includes(q))),
     )
   })
   const onlineCount = computed(() => all.value.filter((d) => d.state === 'online').length)

@@ -30,5 +30,10 @@
     "open": "Show functions",
     "close": "Hide functions"
   },
-  "navKeys": "Navigation buttons"
+  "navKeys": "Navigation buttons",
+  "screenOff": {
+    "on": "USB screen off: ON",
+    "off": "USB screen off: OFF",
+    "hint": "Turns the screen of USB phones off while they stay mirrored and controllable."
+  }
 }

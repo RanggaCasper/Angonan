@@ -57,6 +57,8 @@ pub struct Settings {
     pub language: String,
     pub adb: AdbSettings,
     pub performance: PerformanceSettings,
+    /// Turns the screen of USB phones off while they stay mirrored and controllable.
+    pub screen_off_usb: bool,
 }
 
 impl Default for Settings {
@@ -65,6 +67,7 @@ impl Default for Settings {
             language: "id".into(),
             adb: AdbSettings::default(),
             performance: PerformanceSettings::default(),
+            screen_off_usb: true,
         }
     }
 }

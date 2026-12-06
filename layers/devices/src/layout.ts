@@ -2,8 +2,8 @@ export type TileSize = 's' | 'm' | 'l'
 
 const WIDTH: Record<TileSize, number> = { s: 138, m: 184, l: 248 }
 const GAP = 8
-/** Header and footer of a tile. */
-const CHROME = 82
+/** Header and footer of a tile, with room for one row of SIM chips. */
+const CHROME = 102
 /** Height of a phone screen relative to its width. */
 const ASPECT = 1.95
 

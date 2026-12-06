@@ -255,6 +255,7 @@ impl AdbService {
                 manufacturer: None,
                 android_version: None,
                 api_level: None,
+                sims: Vec::new(),
                 battery: None,
                 state,
                 transport,
@@ -280,6 +281,8 @@ impl AdbService {
         device.manufacturer = p.manufacturer.or(device.manufacturer.take());
         device.android_version = p.android_version.or(device.android_version.take());
         device.api_level = p.api_level.or(device.api_level);
+        // Taken as read, so a removed card disappears.
+        device.sims = p.sims;
         device.battery = p.battery.or(device.battery);
         if matches!(device.state, DeviceState::Online) && device.api_level.is_some_and(|a| a < MIN_API) {
             device.state = DeviceState::Unsupported;

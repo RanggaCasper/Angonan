@@ -32,6 +32,7 @@ impl DeviceDirectory for Phones {
             manufacturer: None,
             android_version: None,
             api_level: None,
+            sims: Vec::new(),
             battery: None,
             state: DeviceState::Online,
             transport: Transport::Usb,

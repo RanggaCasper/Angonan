@@ -2,14 +2,11 @@
 import { useT } from '#layers/core'
 import { useDevicesStore } from '#layers/devices'
 import { UiButton } from '#layers/ui'
-import { ref } from 'vue'
 import { useSyncStore } from '../stores/sync'
-import TypeDialog from './TypeDialog.vue'
 
 const t = useT('sync')
 const devices = useDevicesStore()
 const sync = useSyncStore()
-const dialog = ref(false)
 
 function toggle(): void {
   if (sync.state.active) void sync.stop()
@@ -18,9 +15,6 @@ function toggle(): void {
 </script>
 
 <template>
-  <UiButton size="s" :disabled="!devices.selectedOnline.length" @click="dialog = true">
-    {{ t('type', { n: devices.selectedOnline.length }) }}
-  </UiButton>
   <UiButton
     size="s"
     :variant="sync.state.active ? 'active' : 'quiet'"
@@ -31,5 +25,4 @@ function toggle(): void {
   >
     {{ sync.state.active ? t('on') : t('off') }}
   </UiButton>
-  <TypeDialog v-if="dialog" :targets="devices.selectedOnline" @close="dialog = false" />
 </template>

@@ -7,6 +7,7 @@ import id from '../locales/id.json'
 const settings = (): Settings => ({
   language: 'id',
   adb: { port: 5037, path: null },
+  screenOffUsb: true,
   performance: {
     thumb: { maxSize: 360, maxFps: 15, bitRate: 400_000 },
     full: { maxSize: 1920, maxFps: 60, bitRate: 8_000_000 },

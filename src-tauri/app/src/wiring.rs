@@ -128,6 +128,20 @@ async fn setup(app: &mut App) -> AppResult<()> {
             bus.clone(),
             paths.screenshots.clone(),
         );
+        hub.set_screen_off_usb(settings.get().screen_off_usb);
+        {
+            let (hub, mut rx) = (hub.clone(), bus.subscribe::<SettingsChanged>());
+            spawn(async move {
+                use tokio::sync::broadcast::error::RecvError;
+                loop {
+                    match rx.recv().await {
+                        Ok(SettingsChanged(s)) => hub.set_screen_off_usb(s.screen_off_usb),
+                        Err(RecvError::Lagged(_)) => {}
+                        Err(RecvError::Closed) => return,
+                    }
+                }
+            });
+        }
         let sync = SyncManager::new(hub.clone());
         handlers.push(InputHandler::new(hub.clone(), sync.clone()));
         spawn(hub.clone().run());

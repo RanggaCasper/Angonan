@@ -96,6 +96,9 @@ function metaOf(device: Device): string {
               <SlotOutlet v-if="device.state === 'online'" :id="device.id" name="devices.tile.media" :device="device" />
               <span v-else class="hint">{{ t(`help.${device.state}`) }}</span>
             </template>
+            <template #chips>
+              <span v-for="(sim, i) in device.sims" :key="i" class="sim" :title="t('details.sim')">{{ sim }}</span>
+            </template>
             <template #badges>
               <UiBadge :tone="device.transport === 'usb' ? 'teal' : 'beacon'" solid>{{ t(`badge.${device.transport}`) }}</UiBadge>
               <SlotOutlet :id="device.id" name="devices.tile.badge" />
@@ -125,6 +128,21 @@ function metaOf(device: Device): string {
 .row > div {
   min-width: 0;
   height: 100%;
+}
+.sim {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 7px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--teal) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .hint {
   display: grid;

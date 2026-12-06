@@ -43,6 +43,7 @@ impl DeviceDirectory for Phones {
             manufacturer: None,
             android_version: Some("14".into()),
             api_level: Some(34),
+            sims: Vec::new(),
             battery: None,
             state: DeviceState::Online,
             transport: Transport::Usb,

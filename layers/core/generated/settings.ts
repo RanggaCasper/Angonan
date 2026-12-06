@@ -48,6 +48,8 @@ export type Settings = {
 	language: string,
 	adb: AdbSettings,
 	performance: PerformanceSettings,
+	/**  Turns the screen of USB phones off while they stay mirrored and controllable. */
+	screenOffUsb: boolean,
 };
 
 export type SettingsChanged = Settings;

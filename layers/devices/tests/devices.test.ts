@@ -28,7 +28,7 @@ vi.mock('../generated/devices', () => ({
 }))
 
 const device = (id: string, over: Partial<Device> = {}): Device => ({
-  id, model: `Model ${id}`, manufacturer: 'M', androidVersion: '14', apiLevel: 34, battery: null, state: 'online', transport: 'usb', ...over,
+  id, model: `Model ${id}`, manufacturer: 'M', androidVersion: '14', apiLevel: 34, sims: [], battery: null, state: 'online', transport: 'usb', ...over,
 })
 const change = (rev: number, upserted: Device[], removed: string[] = []): DevicesChanged => ({ rev, upserted, removed })
 

@@ -1,7 +1,7 @@
 {
   "nav": "Perangkat",
   "grid": "Grid perangkat",
-  "search": "Cari nama, model, atau serial",
+  "search": "Cari nama, model, serial, atau SIM",
   "pickHint": "Klik: pilih · Ctrl+klik: tambah atau lepas · Shift+klik: rentang · Klik dua kali: buka",
   "selectAll": "Pilih semua",
   "clear": "Batal pilih ({n})",
@@ -41,7 +41,9 @@
     "charging": "mengisi daya",
     "transport": "Koneksi",
     "refresh": "Muat ulang data",
-    "gone": "Perangkat ini sudah terlepas."
+    "gone": "Perangkat ini sudah terlepas.",
+    "sim": "Kartu SIM",
+    "noSim": "Tanpa SIM"
   },
   "health": {
     "batteryTemp": "Suhu baterai",

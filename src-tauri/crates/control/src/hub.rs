@@ -11,6 +11,7 @@ use angonan_core::{
 use async_trait::async_trait;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::broadcast::error::RecvError;
@@ -36,6 +37,8 @@ pub struct ControlHub {
     screenshots: PathBuf,
     sessions: Mutex<HashMap<DeviceId, Arc<Session>>>,
     slots: Mutex<HashMap<DeviceId, Arc<tokio::sync::Mutex<Slot>>>>,
+    /// Whether USB phones go dark while they stay mirrored.
+    screen_off_usb: AtomicBool,
 }
 
 impl ControlHub {
@@ -54,7 +57,37 @@ impl ControlHub {
             screenshots,
             sessions: Mutex::default(),
             slots: Mutex::default(),
+            screen_off_usb: AtomicBool::new(true),
         })
+    }
+
+    /// Turns the screen-off of USB phones on or off. Phones already connected follow at once:
+    /// their screen comes back on, or a control session opens to turn it off.
+    pub fn set_screen_off_usb(self: &Arc<Self>, on: bool) {
+        if self.screen_off_usb.swap(on, Ordering::Relaxed) == on {
+            return;
+        }
+        let usb = self
+            .directory
+            .list()
+            .into_iter()
+            .filter(|d| d.state == DeviceState::Online && d.transport == Transport::Usb);
+        for d in usb {
+            match self.existing(&d.id) {
+                Some(s) => s.set_display_power(!on),
+                None if on => {
+                    let (this, id) = (self.clone(), d.id.clone());
+                    tokio::spawn(async move {
+                        let _ = this.ensure(&id).await;
+                    });
+                }
+                None => {}
+            }
+        }
+    }
+
+    fn screen_off_usb(&self) -> bool {
+        self.screen_off_usb.load(Ordering::Relaxed)
     }
 
     pub(crate) fn bus(&self) -> &EventBus {
@@ -80,7 +113,8 @@ impl ControlHub {
                         // A freshly connected USB phone turns its screen off but keeps
                         // running; opening a control session is what applies it (see `ensure`).
                         for d in e.upserted.iter().filter(|d| {
-                            d.state == DeviceState::Online
+                            self.screen_off_usb()
+                                && d.state == DeviceState::Online
                                 && d.transport == Transport::Usb
                                 && self.existing(&d.id).is_none()
                         }) {
@@ -179,7 +213,7 @@ impl ControlHub {
                 *slot = Slot { session: Some(s.clone()), failed_at: None };
                 // USB phones go dark while they stay mirrored and controllable;
                 // wireless ones keep their screen on. Re-applied on every reopen.
-                if device.transport == Transport::Usb {
+                if device.transport == Transport::Usb && self.screen_off_usb() {
                     s.set_display_power(false);
                 }
                 self.publish(id, ControlLifecycle::Ready, None);

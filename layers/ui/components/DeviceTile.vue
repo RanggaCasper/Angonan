@@ -71,6 +71,7 @@ function open(): void {
       <UiStatus :tone="tone" :label="status" />
       <span v-if="meta" class="meta num">{{ meta }}</span>
       <span class="serial mono" :title="serial">{{ serial }}</span>
+      <span v-if="$slots.chips" class="chips"><slot name="chips" /></span>
     </footer>
   </article>
 </template>
@@ -193,6 +194,17 @@ footer {
   font-size: 12px;
   color: var(--text-2);
   white-space: nowrap;
+}
+.chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+  margin-top: 3px;
+}
+.chips:empty {
+  display: none;
 }
 .serial {
   grid-column: 1 / -1;

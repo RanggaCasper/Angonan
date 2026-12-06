@@ -7,7 +7,7 @@ Mirroring dan kontrol massal banyak HP Android dari satu PC Windows. Tanpa root.
 - Grid thumbnail live; stream yang tidak terlihat dimatikan.
 - Jendela kontrol penuh: sentuh, geser, ketik, tombol HP, screenshot, rotasi.
 - Mode sinkron: satu HP master, banyak target.
-- Ketik serentak termasuk emoji, dengan template.
+- Nama operator kartu SIM terdeteksi otomatis (termasuk dual SIM).
 - Grup, label, dan alias.
 - Tugas massal: APK, aplikasi, file, dan perintah shell.
 - Wallpaper penanda: nomor urut atau nama per HP dengan logo Angonan, dipasang tanpa root.

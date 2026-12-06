@@ -1,7 +1,7 @@
 {
   "nav": "Devices",
   "grid": "Device grid",
-  "search": "Search name, model or serial",
+  "search": "Search name, model, serial or SIM",
   "pickHint": "Click: select · Ctrl+click: add or remove · Shift+click: range · Double-click: open",
   "selectAll": "Select all",
   "clear": "Clear ({n})",
@@ -41,7 +41,9 @@
     "charging": "charging",
     "transport": "Connection",
     "refresh": "Reload data",
-    "gone": "This device has been unplugged."
+    "gone": "This device has been unplugged.",
+    "sim": "SIM card",
+    "noSim": "No SIM"
   },
   "health": {
     "batteryTemp": "Battery temperature",

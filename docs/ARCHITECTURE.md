@@ -433,7 +433,7 @@ tidak perlu mengenal `sync`. Tiap target punya antrian sendiri; target lambat ti
 menahan yang lain. `move` boleh digabung, `down` dan `up` tidak pernah dibuang. Bila
 target terlepas atau sinkron dihentikan di tengah gestur, backend mengirim `cancel`.
 
-### 5.4 Ketik serentak
+### 5.4 Ketik serentak (backend saja; tombolnya sudah dihapus dari UI)
 
 - Android ≥ 7: `SET_CLIPBOARD` + `paste=true`, tunggu ack. Mendukung emoji/Unicode.
 - **Android 6: scrcpy tidak menekan tombol paste** (di source: hanya API ≥ 24). ASCII

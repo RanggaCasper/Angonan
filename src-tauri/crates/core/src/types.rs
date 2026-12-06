@@ -91,6 +91,8 @@ pub struct Device {
     pub manufacturer: Option<String>,
     pub android_version: Option<String>,
     pub api_level: Option<u32>,
+    /// Operator names of the inserted SIM cards, one per occupied slot.
+    pub sims: Vec<String>,
     pub battery: Option<Battery>,
     pub state: DeviceState,
     pub transport: Transport,

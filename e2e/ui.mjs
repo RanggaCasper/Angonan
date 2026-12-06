@@ -147,19 +147,6 @@ try {
     assert.match(outline, /rgb\(182, 240, 60\).*2px/)
   })
 
-  await step('types on all selected with a saved template', async () => {
-    await page.getByRole('button', { name: 'Ketik serentak (3)' }).click()
-    const dialog = page.locator('dialog')
-    await dialog.getByLabel('Teks', { exact: true }).fill('Halo 🙂 dunia')
-    await dialog.getByLabel('Nama template').fill('Salam')
-    await dialog.getByRole('button', { name: 'Simpan' }).click()
-    await dialog.locator('option', { hasText: 'Salam' }).waitFor({ state: 'attached' })
-    await dialog.getByRole('button', { name: 'Kirim ke 3 HP' }).click()
-    await dialog.getByText('Terkirim ke 3 dari 3 HP').waitFor()
-    await page.screenshot({ path: path.join(out, '3-type.png') })
-    await dialog.getByRole('button', { name: 'Tutup' }).click()
-  })
-
   await step('sync mode is obvious and shows targets', async () => {
     await page.getByRole('button', { name: 'Sinkron: mati' }).click()
     await page.getByText('MODE SINKRON AKTIF').waitFor()

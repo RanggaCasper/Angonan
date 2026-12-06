@@ -10,15 +10,13 @@ import id from '../locales/id.json'
 import en from '../locales/en.json'
 
 const api = vi.hoisted(() => ({
-  start: vi.fn(), stop: vi.fn(), state: vi.fn(), updateTargets: vi.fn(), typeText: vi.fn(),
-  list: vi.fn(), save: vi.fn(), remove: vi.fn(),
+  start: vi.fn(), stop: vi.fn(), state: vi.fn(), updateTargets: vi.fn(),
   emit: undefined as undefined | ((s: unknown) => void),
 }))
 vi.mock('../generated/sync', () => ({
   commands: api,
   events: { syncChanged: { listen: async (cb: (e: { payload: unknown }) => void) => { api.emit = (payload) => cb({ payload }); return () => {} } } },
 }))
-vi.mock('../generated/templates', () => ({ commands: api }))
 vi.mock('#layers/devices', () => ({ useDevicesStore: () => ({ nameOf: (i: string) => i, selectedOnline: [] }) }))
 
 const active = (rev: number, over: Partial<SyncState> = {}): SyncState => ({
@@ -76,27 +74,6 @@ describe('sync store', () => {
     off()
   })
 
-  it('keeps per-device text results and clears the busy flag on errors', async () => {
-    const s = useSyncStore()
-    api.typeText.mockResolvedValue([{ id: 'A', status: 'sent', error: null }, { id: 'B', status: 'manualPaste', error: null }])
-    await s.typeText(['A', 'B'], 'halo 🙂')
-    expect(s.results.map((r) => r.status)).toEqual(['sent', 'manualPaste'])
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    api.typeText.mockRejectedValue(new Error('x'))
-    await s.typeText(['A'], 'y')
-    expect(s.typing).toBe(false)
-    expect(s.results).toEqual([])
-  })
-
-  it('edits templates', async () => {
-    const s = useSyncStore()
-    api.save.mockResolvedValue([{ id: 1, name: 'n', body: 'b' }])
-    expect(await s.saveTemplate(null, 'n', 'b')).toBe(true)
-    expect(s.templates).toHaveLength(1)
-    api.remove.mockResolvedValue([])
-    await s.removeTemplate(1)
-    expect(s.templates).toEqual([])
-  })
 })
 
 describe('badges', () => {

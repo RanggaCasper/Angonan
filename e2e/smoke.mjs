@@ -29,11 +29,6 @@ try {
   await tile.locator('.more').click()
   await page.getByRole('button', { name: 'Tutup' }).click()
   await tile.locator('input').click()
-  if (modules.sync) {
-    await page.getByRole('button', { name: 'Ketik serentak (1)' }).click()
-    assert.equal((await page.getByLabel('Nama template').count()) > 0, modules.templates, 'templates')
-    await page.locator('dialog').getByRole('button', { name: 'Tutup' }).click()
-  }
   if (modules.mirror) {
     const [win] = await Promise.all([browser.contexts()[0].waitForEvent('page'), tile.locator('.screen').click()])
     await win.locator('canvas').waitFor()

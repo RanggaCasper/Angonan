@@ -30,5 +30,10 @@
     "open": "Tampilkan fungsi",
     "close": "Sembunyikan fungsi"
   },
-  "navKeys": "Tombol navigasi"
+  "navKeys": "Tombol navigasi",
+  "screenOff": {
+    "on": "Layar USB mati: AKTIF",
+    "off": "Layar USB mati: NONAKTIF",
+    "hint": "Mematikan layar HP USB, tetapi HP tetap tampil dan bisa dikontrol di sini."
+  }
 }

@@ -58,6 +58,8 @@ export type Device = {
 	manufacturer: string | null,
 	androidVersion: string | null,
 	apiLevel: number | null,
+	/**  Operator names of the inserted SIM cards, one per occupied slot. */
+	sims: string[],
 	battery: Battery | null,
 	state: DeviceState,
 	transport: Transport,
